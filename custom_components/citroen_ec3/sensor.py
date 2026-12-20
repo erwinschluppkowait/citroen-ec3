@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
@@ -35,7 +34,7 @@ def _number(hass: HomeAssistant, entity_id: str) -> float | None:
         return None
     try:
         return float(state.state.replace(",", "."))
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, TypeError):
         return None
 
 
@@ -58,7 +57,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 class CitroenEC3Sensor(SensorEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, entry, source_entity, name, suffix, device_class, unit, state_class):
+    def __init__(
+        self,
+        entry: ConfigEntry,
+        source_entity: str,
+        name: str,
+        suffix: str,
+        device_class: SensorDeviceClass,
+        unit: str,
+        state_class: SensorStateClass,
+    ) -> None:
         self._source_entity = source_entity
         self._attr_name = name
         self._attr_unique_id = f"{entry.entry_id}_{suffix}"
@@ -78,15 +86,15 @@ class CitroenEC3Sensor(SensorEntity):
         if state is None or state.state in ("unknown", "unavailable"):
             return None
         try:
-            return float(state.state)
-        except (ValueError, TypeError):
-            return state.state
+            return float(state.state.replace(",", "."))
+        except (ValueError, AttributeError, TypeError):
+            return None
 
-    async def async_added_to_hass(self):
+    async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
 
         @callback
-        def _state_changed(event):
+        def _state_changed(event) -> None:
             self.async_write_ha_state()
 
         self.async_on_remove(
