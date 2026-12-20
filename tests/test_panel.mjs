@@ -30,20 +30,27 @@ panel.panel = { config: { entities: {
   motor: "binary_sensor.motor",
   charging_power: "sensor.power",
   charged_daily: "sensor.daily",
+  charged_monthly: "sensor.monthly",
+  charged_yearly: "sensor.yearly",
 } } };
 panel.hass = { states: {
   "sensor.soc": { state: "87.5", attributes: {} },
   "sensor.range": { state: "245", attributes: {} },
   "sensor.odo": { state: "1234", attributes: {} },
   "binary_sensor.motor": { state: "on", attributes: {} },
-  "sensor.power": { state: "1200", attributes: {} },
-  "sensor.daily": { state: "8.2", attributes: {} },
+  "sensor.power": { state: "1.0", attributes: { unit_of_measurement: "W" } },
+  "sensor.daily": { state: "0.01", attributes: { unit_of_measurement: "kWh" } },
+  "sensor.monthly": { state: "0.03", attributes: { unit_of_measurement: "kWh" } },
+  "sensor.yearly": { state: "0.03", attributes: { unit_of_measurement: "kWh" } },
 } };
 const html = panel.shadowRoot.innerHTML;
 for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Akkuladestand", "Reichweite", "Kilometerstand", "Ladeleistung", "Geladene Energie"]) {
   assert.ok(html.includes(expected), `panel contains: ${expected}`);
 }
 assert.ok(html.includes("87,5"), "numbers are formatted using German locale");
+assert.ok(html.includes("1 W"), "charging power is displayed");
+assert.ok(html.includes("0,01"), "small daily energy values are not rounded to zero");
+assert.ok((html.match(/0,03/g) || []).length >= 2, "monthly and yearly energy values retain two decimals");
 
 panel.hass = { states: {
   "sensor.soc": { state: "unavailable", attributes: {} },
