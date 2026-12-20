@@ -1,3 +1,5 @@
+from typing import Any
+
 import voluptuous as vol
 
 from homeassistant import config_entries
@@ -20,14 +22,14 @@ ENTITY_FIELDS = {
 class CitroenEC3ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    async def async_step_user(self, user_input=None):
+    async def async_step_user(self, user_input: dict[str, Any] | None = None):
         if user_input is not None:
             await self.async_set_unique_id(DOMAIN)
             self._abort_if_unique_id_configured()
             return self.async_create_entry(title="Citroën ë-C3", data=user_input)
 
         schema = {}
-        for key, (label, entity_domain, required) in ENTITY_FIELDS.items():
+        for key, (_label, entity_domain, required) in ENTITY_FIELDS.items():
             field = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=entity_domain, multiple=False)
             )
