@@ -48,7 +48,7 @@ class CitroenEc3Panel extends HTMLElement {
     const socBar = socState && !["unknown","unavailable"].includes(socState.state) ? '<div class="bar" role="progressbar" aria-label="Akkuladestand" aria-valuenow="' + soc + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + soc + '%"></span></div>' : "";
     const vehicleCard = '<section class="vehicle-card" aria-label="Fahrzeug auf einen Blick">' +
       '<div class="vehicle-top"><span class="vehicle-chip" aria-label="Reichweite">🛣️ ' + this._display("range","km",0) + '</span><span class="vehicle-chip temp">🌡️ ' + this._display("temperature","°C",1) + '</span></div>' +
-      '<div class="vehicle-art"><img src="/citroen_ec3/citroen-ec3-vehicle.webp" alt="Citroën ë-C3" loading="eager"></div>' +
+      '<div class="vehicle-art"><img src="/citroen_ec3/citroen-ec3-vehicle.webp?v=0.4.1-beta.2" alt="Citroën ë-C3" loading="eager"></div>' +
       '<div class="vehicle-battery"><div class="battery-caption"><span>Batterie</span><strong>' + this._display("soc","%",1) + '</strong></div><div class="battery-track" role="progressbar" aria-label="Akkuladestand" aria-valuenow="' + soc + '" aria-valuemin="0" aria-valuemax="100"><span class="battery-fill" style="width:' + soc + '%"></span></div></div></section>';
     const entities = this._panel.config.entities || {};
     const hasEnergy = ["charged_daily","charged_monthly","charged_yearly"].some(function(k){return Boolean(entities[k]);});
