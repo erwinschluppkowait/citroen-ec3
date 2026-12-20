@@ -74,13 +74,24 @@ jobs:
         run: |
           set -euo pipefail
 
+          TITLE="Citroën ë-C3 $VERSION"
+
+          # A manually published release may already exist for this tag.
+          # Treat that as success instead of failing with HTTP 422.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping duplicate creation."
+            exit 0
+          fi
+
           if [[ "$VERSION" =~ -(alpha|beta|rc) ]]; then
             gh release create "$TAG" \
-              --title "Citroën ë-C3 $VERSION" \
+              --title "$TITLE" \
               --generate-notes \
-              --prerelease
+              --prerelease \
+              --verify-tag
           else
             gh release create "$TAG" \
-              --title "Citroën ë-C3 $VERSION" \
-              --generate-notes
+              --title "$TITLE" \
+              --generate-notes \
+              --verify-tag
           fi
