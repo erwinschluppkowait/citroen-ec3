@@ -1,6 +1,6 @@
 # Citroën ë-C3 – Home Assistant Integration
 
-Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, Ladeenergiewerten und Fahrtenbuch.
+Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, Ladeenergiewerten, Fahrtenbuch und eigener Fahrzeugoberfläche.
 
 ## Installation über HACS
 
@@ -11,22 +11,26 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 5. Nach Veröffentlichung einer Release-Version in HACS nach „Citroën ë-C3“ suchen und installieren.
 6. Home Assistant neu starten.
 
-## Manuelle Installation von Festplatte
+## Manuelle Installation
 
-1. Das Release-ZIP herunterladen und entpacken.
-2. Den Ordner `custom_components/citroen_ec3` nach `/config/custom_components/` kopieren.
-3. Home Assistant neu starten.
+1. Ein Home-Assistant-Backup erstellen.
+2. Das Release-ZIP herunterladen und entpacken.
+3. Den Ordner `custom_components/citroen_ec3` nach `/config/custom_components/` kopieren.
+4. Home Assistant neu starten.
 
-Vor einem Update ein Home-Assistant-Backup erstellen. Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht neu anlegen, damit der gespeicherte Fahrtenbuch-Verlauf erhalten bleibt.
+Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht neu anlegen, damit der gespeicherte Fahrtenbuch-Verlauf erhalten bleibt.
 
-## Version 0.2.1
+## Version 0.3.0 – Entwicklungsstand
 
-Wartungsupdate auf Basis von 0.2.0. Bestehende Entity-IDs und der Storage-Schlüssel für das Fahrtenbuch bleiben unverändert.
+- Eigenständiger Menüpunkt „Citroën ë-C3“ in der Home-Assistant-Seitenleiste.
+- Erste grafische Fahrzeugübersicht mit Akkuladestand, Reichweite, Kilometerstand und Ladeleistung.
+- Optionale Anzeige der täglich, monatlich und jährlich geladenen Energie.
+- Die Oberfläche verwendet die bei der Einrichtung ausgewählten Entitäten.
+- Bestehende Entity-IDs und der Storage-Schlüssel des Fahrtenbuchs bleiben unverändert.
+- Das vorhandene Lovelace-Dashboard wird nicht verändert.
 
-- Laufende Fahrt nach Home-Assistant-Neustart wieder aufnehmen.
-- Aktive Fahrt bei vorübergehend fehlendem SOC oder Kilometerstand nicht verwerfen.
-- Endzeit, Fahrtdauer sowie Start- und Endkilometerstand ergänzen.
-- Verbrauchswerte aus SOC-Änderung und angenommener 44-kWh-Akkukapazität ausdrücklich als Schätzung behandeln.
-- Listener und Timer beim Entladen der Integration aufräumen.
+Diese Version befindet sich zunächst auf dem Entwicklungszweig `develop/0.3.0-sidebar-panel`. Sie ist noch kein freigegebenes HACS-Release.
 
-Die Verbrauchsberechnung ist eine Näherung. Rundung der SOC-Anzeige, Rekuperation und zwischenzeitliches Laden können die Werte beeinflussen.
+## Hinweise zum Fahrtenbuch
+
+Fahrtende wird 46 Minuten nach Motor-Aus abgeschlossen. Energie und Verbrauch sind Schätzwerte aus der SOC-Differenz und der angenommenen 44-kWh-Akkukapazität. Rundung der SOC-Anzeige, Rekuperation und zwischenzeitliches Laden können die Werte beeinflussen.
