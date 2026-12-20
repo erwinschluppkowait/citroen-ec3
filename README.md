@@ -8,7 +8,7 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 2. Menü oben rechts → Benutzerdefinierte Repositories.
 3. Repository-URL `https://github.com/erwinschluppkowait/citroen-ec3` eintragen.
 4. Kategorie **Integration** auswählen und hinzufügen.
-5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.3.1-beta.1` auswählen.
+5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.4.0-beta.1` auswählen.
 6. Home Assistant neu starten.
 
 ## Manuelle Installation
@@ -20,18 +20,21 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 
 Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht neu anlegen, damit der gespeicherte Fahrtenbuch-Verlauf erhalten bleibt.
 
-## Version 0.3.1-beta.1 – Vorabversion
+## Version 0.4.0-beta.1 – Vorabversion
 
-Diese Beta enthält:
-- Energieanzeigen mit zwei Nachkommastellen, damit kleine Lademengen nicht als 0 kWh erscheinen.
-- Korrekte Darstellung der Ladeleistung einschließlich Einheit.
-- Eigenständiger Menüpunkt „Citroën ë-C3“ in der Home-Assistant-Seitenleiste.
-- Erste grafische Fahrzeugübersicht mit Akkuladestand, Reichweite, Kilometerstand und Ladeleistung.
-- Optionale Anzeige der täglich, monatlich und jährlich geladenen Energie.
-- Die Oberfläche verwendet die bei der Einrichtung ausgewählten Entitäten.
-- Bestehende Entity-IDs und der Storage-Schlüssel des Fahrtenbuchs bleiben unverändert.
+Diese Beta erweitert die eigenständige Fahrzeugoberfläche um ein grafisches Fahrtenbuch.
 
-Die Beta wurde mit automatisierten Python- und JavaScript-Tests geprüft. Ein vollständiger Praxistest auf unterschiedlichen Home-Assistant-Installationen steht noch aus. Bitte zunächst in einer Testinstanz verwenden.
+- Eigener Menüpunkt „Citroën ë-C3“ in der Home-Assistant-Seitenleiste.
+- Navigation zwischen Fahrzeugübersicht und Fahrtenbuch.
+- Fahrzeugübersicht mit Akkuladestand, Reichweite, Kilometerstand und Ladeleistung.
+- Optionale Tages-, Monats- und Jahreswerte der geladenen Energie mit zwei Nachkommastellen.
+- Fahrtenhistorie mit Datum, Strecke, geschätzter Energie, Verbrauch und SOC-Veränderung.
+- Zusammenfassung mit Anzahl der Fahrten, Gesamtstrecke und geschätztem Durchschnittsverbrauch.
+- Anzeige einer aktuell laufenden Fahrt mit Startzeit, Start-SOC und Start-Kilometerstand.
+- Das bestehende Fahrtenbuch und dessen Home-Assistant-Speicherung werden weiterverwendet; die Oberfläche löscht oder verändert keine Fahrten.
+- Der bestehende Lovelace-Dashboard-Aufbau bleibt unabhängig und unverändert.
+
+Automatisierte Python-Tests sowie JavaScript-Syntax- und Panel-Verhaltenstests laufen über GitHub Actions. Ein vollständiger Praxistest auf unterschiedlichen Home-Assistant-Installationen steht noch aus. Bitte zunächst mit einem aktuellen Backup und vorzugsweise in einer Testinstanz verwenden.
 
 ## Hinweise zum Fahrtenbuch
 
