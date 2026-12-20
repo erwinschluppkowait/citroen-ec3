@@ -47,7 +47,7 @@ class CitroenEc3Panel extends HTMLElement {
     const soc = socState && Number.isFinite(Number(socState.state)) ? Math.min(100,Math.max(0,Number(socState.state))) : 0;
     const socBar = socState && !["unknown","unavailable"].includes(socState.state) ? '<div class="bar" role="progressbar" aria-label="Akkuladestand" aria-valuenow="' + soc + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + soc + '%"></span></div>' : "";
     const vehicleCard = '<section class="vehicle-card" aria-label="Fahrzeug auf einen Blick">' +
-      '<div class="vehicle-top"><span class="vehicle-chip">🛣️ ' + this._display("range","km",0) + '</span><span class="vehicle-chip temp">🌡️ ' + this._display("temperature","°C",1) + '</span></div>' +
+      '<div class="vehicle-top"><span class="vehicle-chip" aria-label="Reichweite">🛣️ ' + this._display("range","km",0) + '</span><span class="vehicle-chip temp">🌡️ ' + this._display("temperature","°C",1) + '</span></div>' +
       '<div class="vehicle-art"><svg viewBox="0 0 640 230" role="img" aria-label="Illustration eines kompakten Elektroautos" xmlns="http://www.w3.org/2000/svg">' +
       '<defs><linearGradient id="carBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0f5f5"/><stop offset=".48" stop-color="#b9cbd0"/><stop offset="1" stop-color="#718d98"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#526a79"/><stop offset="1" stop-color="#172b3b"/></linearGradient></defs>' +
       '<ellipse cx="322" cy="197" rx="226" ry="17" fill="#06101a" opacity=".55"/>' +
