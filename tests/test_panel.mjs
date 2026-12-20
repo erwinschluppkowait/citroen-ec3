@@ -68,7 +68,7 @@ panel.hass = { states: {
 } };
 let html = panel.shadowRoot.innerHTML;
 assert.ok(html.includes("width:calc(50% - 7px)"), "vehicle card uses half width on desktop");
-assert.ok(html.includes(".vehicle-card{width:100%;"), "vehicle card uses full width on small screens");
+assert.ok(html.includes("@media(max-width:760px){.vehicle-card{width:calc(50% - 7px);"), "vehicle card keeps half width on small screens");
 for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Batterie", "Reichweite", "Kilometerstand", "Ladeleistung", "Geladene Energie", "Fahrtenbuch", "9,5", "°C"]) {
   assert.ok(html.includes(expected), "panel contains: " + expected);
 }
