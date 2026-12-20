@@ -6,7 +6,7 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 
 1. HACS öffnen → Integrationen.
 2. Menü oben rechts → Benutzerdefinierte Repositories.
-3. Repository-URL `https://github.com/erwinschluppkowait/citroen_ec3` eintragen.
+3. Repository-URL `https://github.com/erwinschluppkowait/citroen-ec3` eintragen.
 4. Kategorie **Integration** auswählen und hinzufügen.
 5. Nach Veröffentlichung einer Release-Version in HACS nach „Citroën ë-C3“ suchen und installieren.
 6. Home Assistant neu starten.
