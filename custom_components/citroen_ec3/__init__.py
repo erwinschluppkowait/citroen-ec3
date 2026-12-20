@@ -17,7 +17,7 @@ PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PANEL_URL_PATH = "citroen-ec3"
 PANEL_STATIC_URL = "/citroen_ec3"
-PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js?v=0.3.0"
+PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js?v=0.3.1-beta.1"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -34,14 +34,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     panel_config = {
         "entities": {
-            "soc": entry.data.get("soc_entity"),
-            "odometer": entry.data.get("odometer_entity"),
-            "range": entry.data.get("range_entity"),
-            "motor": entry.data.get("motor_entity"),
-            "charging_power": entry.data.get("charging_power_entity"),
-            "charged_daily": entry.data.get("charged_energy_daily_entity"),
-            "charged_monthly": entry.data.get("charged_energy_monthly_entity"),
-            "charged_yearly": entry.data.get("charged_energy_yearly_entity"),
+            "soc": entry.options.get("soc_entity", entry.data.get("soc_entity")),
+            "odometer": entry.options.get("odometer_entity", entry.data.get("odometer_entity")),
+            "range": entry.options.get("range_entity", entry.data.get("range_entity")),
+            "motor": entry.options.get("motor_entity", entry.data.get("motor_entity")),
+            "charging_power": entry.options.get("charging_power_entity", entry.data.get("charging_power_entity")),
+            "charged_daily": entry.options.get("charged_energy_daily_entity", entry.data.get("charged_energy_daily_entity")),
+            "charged_monthly": entry.options.get("charged_energy_monthly_entity", entry.data.get("charged_energy_monthly_entity")),
+            "charged_yearly": entry.options.get("charged_energy_yearly_entity", entry.data.get("charged_energy_yearly_entity")),
         }
     }
     await panel_custom.async_register_panel(
