@@ -8,7 +8,7 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 2. Menü oben rechts → Benutzerdefinierte Repositories.
 3. Repository-URL `https://github.com/erwinschluppkowait/citroen-ec3` eintragen.
 4. Kategorie **Integration** auswählen und hinzufügen.
-5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.4.0-beta.1` auswählen.
+5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.4.1-beta.1` auswählen.
 6. Home Assistant neu starten.
 
 ## Manuelle Installation
@@ -20,13 +20,15 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 
 Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht neu anlegen, damit der gespeicherte Fahrtenbuch-Verlauf erhalten bleibt.
 
-## Version 0.4.0-beta.1 – Vorabversion
+## Version 0.4.1-beta.1 – Vorabversion
 
-Diese Beta erweitert die eigenständige Fahrzeugoberfläche um ein grafisches Fahrtenbuch.
+Diese Beta ergänzt das Fahrtenbuch um eine grafische Fahrzeugkarte mit Reichweite, Außentemperatur und Akkuladestand.
 
 - Eigener Menüpunkt „Citroën ë-C3“ in der Home-Assistant-Seitenleiste.
 - Navigation zwischen Fahrzeugübersicht und Fahrtenbuch.
-- Fahrzeugübersicht mit Akkuladestand, Reichweite, Kilometerstand und Ladeleistung.
+- Grafische Fahrzeugkarte mit Reichweite, Außentemperatur und Akkuladestand.
+- Die Außentemperatur wird standardmäßig aus `sensor.auto_ec3_temperatur` gelesen und kann in den Integrationseinstellungen angepasst werden.
+- Kilometerstand und Ladeleistung bleiben als separate Live-Werte sichtbar.
 - Optionale Tages-, Monats- und Jahreswerte der geladenen Energie mit zwei Nachkommastellen.
 - Fahrtenhistorie mit Datum, Strecke, geschätzter Energie, Verbrauch und SOC-Veränderung.
 - Zusammenfassung mit Anzahl der Fahrten, Gesamtstrecke und geschätztem Durchschnittsverbrauch.
