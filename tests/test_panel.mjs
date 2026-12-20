@@ -75,10 +75,12 @@ assert.ok((html.match(/0,03/g) || []).length >= 2, "monthly and yearly energy va
 
 panel.shadowRoot.clickHandler({ target: { getAttribute: (name) => name === "data-view" ? "trips" : null } });
 html = panel.shadowRoot.innerHTML;
-for (const expected of ["Fahrtenhistorie", "Erfasste Fahrten", "Gesamtstrecke", "10 km", "2,2 kWh", "Fahrt aktiv", "615 km"]) {
+for (const expected of ["Fahrtenhistorie", "Fahrten im Zeitraum", "Gesamtstrecke", "8 Wochen", "7 Tage", "10 km", "2,2 kWh", "Fahrt aktiv", "615 km", "Details anzeigen", "Start-Akku", "End-Kilometer"]) {
   assert.ok(html.includes(expected), "tripbook view contains: " + expected);
 }
 assert.ok(html.includes("Schätzwerte"), "estimated energy calculation is explained");
+panel.shadowRoot.clickHandler({ target: { getAttribute: (name) => name === "data-range" ? "all" : null } });
+assert.ok(panel.shadowRoot.innerHTML.includes('aria-pressed="true">Alle</button>'), "all trips filter can be selected");
 
 panel._activeView = "overview";
 panel.hass = { states: {
