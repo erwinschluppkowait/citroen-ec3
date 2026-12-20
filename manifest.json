@@ -1,0 +1,10 @@
+{
+  "domain": "citroen_ec3",
+  "name": "Citroën ë-C3",
+  "version": "0.2.1",
+  "documentation": "https://github.com/erwinschluppkowait/citroen_ec3",
+  "dependencies": [],
+  "codeowners": [],
+  "config_flow": true,
+  "iot_class": "local_push"
+}

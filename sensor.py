@@ -1,0 +1,251 @@
+from datetime import datetime
+from typing import Any
+
+from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import PERCENTAGE, UnitOfLength, UnitOfPower, UnitOfEnergy
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.util import dt as dt_util
+from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_state_change_event, async_call_later
+from homeassistant.helpers.storage import Store
+
+from .const import DOMAIN
+
+TRIP_END_DELAY_SECONDS = 46 * 60
+BATTERY_CAPACITY_KWH = 44.0
+STORAGE_VERSION = 1
+
+
+SENSOR_CONFIG = (
+    ("soc_entity", "Akkuladestand", "soc", SensorDeviceClass.BATTERY, PERCENTAGE, SensorStateClass.MEASUREMENT),
+    ("odometer_entity", "Kilometerstand", "odometer", SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, SensorStateClass.TOTAL_INCREASING),
+    ("range_entity", "Reichweite", "range", SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, SensorStateClass.MEASUREMENT),
+    ("charging_power_entity", "Ladeleistung", "charging_power", SensorDeviceClass.POWER, UnitOfPower.WATT, SensorStateClass.MEASUREMENT),
+    ("charged_energy_daily_entity", "Heute geladene Energie", "charged_daily", SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, SensorStateClass.TOTAL),
+    ("charged_energy_monthly_entity", "Diesen Monat geladene Energie", "charged_monthly", SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, SensorStateClass.TOTAL),
+    ("charged_energy_yearly_entity", "Dieses Jahr geladene Energie", "charged_yearly", SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, SensorStateClass.TOTAL),
+)
+
+
+def _number(hass: HomeAssistant, entity_id: str) -> float | None:
+    state = hass.states.get(entity_id)
+    if state is None or state.state in ("unknown", "unavailable", "none"):
+        return None
+    try:
+        return float(state.state.replace(",", "."))
+    except (ValueError, AttributeError):
+        return None
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+    entities = []
+    for key, name, suffix, device_class, unit, state_class in SENSOR_CONFIG:
+        source_entity = entry.data.get(key)
+        if source_entity:
+            entities.append(CitroenEC3Sensor(entry, source_entity, name, suffix, device_class, unit, state_class))
+
+    trip_manager = CitroenEC3TripManager(hass, entry)
+    await trip_manager.async_load()
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = trip_manager
+    entities.append(CitroenEC3TripbookSensor(entry, trip_manager))
+    async_add_entities(entities)
+    await trip_manager.async_start()
+
+
+class CitroenEC3Sensor(SensorEntity):
+    _attr_has_entity_name = True
+
+    def __init__(self, entry, source_entity, name, suffix, device_class, unit, state_class):
+        self._source_entity = source_entity
+        self._attr_name = name
+        self._attr_unique_id = f"{entry.entry_id}_{suffix}"
+        self._attr_device_class = device_class
+        self._attr_native_unit_of_measurement = unit
+        self._attr_state_class = state_class
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="Citroën ë-C3",
+            manufacturer="Citroën",
+            model="ë-C3 44 kWh",
+        )
+
+    @property
+    def native_value(self):
+        state = self.hass.states.get(self._source_entity)
+        if state is None or state.state in ("unknown", "unavailable"):
+            return None
+        try:
+            return float(state.state)
+        except (ValueError, TypeError):
+            return state.state
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+
+        @callback
+        def _state_changed(event):
+            self.async_write_ha_state()
+
+        self.async_on_remove(
+            async_track_state_change_event(self.hass, [self._source_entity], _state_changed)
+        )
+
+
+class CitroenEC3TripManager:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass = hass
+        self.entry = entry
+        self.store = Store(hass, STORAGE_VERSION, f"{DOMAIN}_{entry.entry_id}_trips")
+        self.trips: list[dict[str, Any]] = []
+        self.active_trip: dict[str, Any] | None = None
+        self._cancel_end = None
+        self._listeners = []
+        self.entity: CitroenEC3TripbookSensor | None = None
+
+    async def async_load(self) -> None:
+        data = await self.store.async_load() or {}
+        self.trips = data.get("trips", [])
+        self.active_trip = data.get("active_trip")
+
+    async def async_start(self) -> None:
+        motor = self.entry.data.get("motor_entity")
+        if motor:
+            self._listeners.append(async_track_state_change_event(self.hass, [motor], self._motor_changed))
+            # Nach einem HA-Neustart eine gespeicherte Fahrt sauber fortsetzen.
+            # Ist der Motor bereits aus, läuft die normale 46-Minuten-Abschlussfrist erneut.
+            motor_state = self.hass.states.get(motor)
+            if self.active_trip is not None and motor_state is not None and motor_state.state == "off":
+                self._schedule_end()
+
+    async def async_stop(self) -> None:
+        for remove in self._listeners:
+            remove()
+        self._listeners.clear()
+        if self._cancel_end:
+            self._cancel_end()
+            self._cancel_end = None
+
+    @callback
+    def _motor_changed(self, event) -> None:
+        new_state = event.data.get("new_state")
+        old_state = event.data.get("old_state")
+        if new_state is None or new_state.state in ("unknown", "unavailable"):
+            return
+        if new_state.state == "on" and (old_state is None or old_state.state != "on"):
+            self._start_trip()
+        elif new_state.state == "off" and old_state is not None and old_state.state == "on":
+            self._schedule_end()
+
+    def _start_trip(self) -> None:
+        if self._cancel_end:
+            self._cancel_end()
+            self._cancel_end = None
+        if self.active_trip is not None:
+            return
+        soc_id = self.entry.data["soc_entity"]
+        odo_id = self.entry.data["odometer_entity"]
+        soc = _number(self.hass, soc_id)
+        odo = _number(self.hass, odo_id)
+        if soc is None or odo is None:
+            return
+        self.active_trip = {
+            "start_time": dt_util.now().isoformat(),
+            "start_soc": soc,
+            "start_odometer": odo,
+        }
+        self._save_and_update()
+
+    @callback
+    def _schedule_end(self) -> None:
+        if self.active_trip is None:
+            return
+        if self._cancel_end:
+            self._cancel_end()
+        self._cancel_end = async_call_later(
+            self.hass, TRIP_END_DELAY_SECONDS, self._finish_trip
+        )
+
+    @callback
+    def _finish_trip(self, _now) -> None:
+        self._cancel_end = None
+        if self.active_trip is None:
+            return
+        # A delayed finish is cancelled automatically if the motor turns on again.
+        soc = _number(self.hass, self.entry.data["soc_entity"])
+        odo = _number(self.hass, self.entry.data["odometer_entity"])
+        start = self.active_trip
+        # Bei vorübergehend nicht verfügbaren Fahrzeugdaten nichts verwerfen.
+        # Die aktive Fahrt bleibt gespeichert und kann später erneut abgeschlossen werden.
+        if soc is None or odo is None:
+            self.active_trip["abschluss_fehler"] = "SOC oder Kilometerstand derzeit nicht verfügbar"
+            self._save_and_update()
+            self._schedule_end()
+            return
+        distance = max(0.0, odo - float(start["start_odometer"]))
+        soc_used = max(0.0, float(start["start_soc"]) - soc)
+        energy = soc_used * BATTERY_CAPACITY_KWH / 100.0
+        consumption = energy / distance * 100.0 if distance > 0 else 0.0
+        end_time = dt_util.now()
+        try:
+            start_time = dt_util.parse_datetime(start["start_time"])
+            duration_minutes = round((end_time - start_time).total_seconds() / 60) if start_time else None
+        except (TypeError, ValueError):
+            duration_minutes = None
+        trip = {
+            "date": start["start_time"],
+            "end_time": end_time.isoformat(),
+            "duration_minutes": duration_minutes,
+            "start_odometer": round(float(start["start_odometer"]), 1),
+            "end_odometer": round(odo, 1),
+            "start_soc": round(float(start["start_soc"]), 1),
+            "end_soc": round(soc, 1),
+            "distance_km": round(distance, 1),
+            "energy_kwh": round(energy, 2),
+            "consumption_kwh_100km": round(consumption, 2),
+            "energy_method": "Schätzung aus SOC-Differenz und 44-kWh-Akkukapazität",
+        }
+        if distance > 0:
+            self.trips.append(trip)
+            self.trips = self.trips[-200:]
+        self.active_trip = None
+        self._save_and_update()
+
+    def _save_and_update(self) -> None:
+        self.hass.async_create_task(
+            self.store.async_save({"trips": self.trips, "active_trip": self.active_trip})
+        )
+        if self.entity:
+            self.entity.async_write_ha_state()
+
+
+class CitroenEC3TripbookSensor(SensorEntity):
+    _attr_has_entity_name = True
+    _attr_name = "Fahrtenbuch"
+    _attr_icon = "mdi:book-car"
+
+    def __init__(self, entry: ConfigEntry, manager: CitroenEC3TripManager) -> None:
+        self.manager = manager
+        manager.entity = self
+        self._attr_unique_id = f"{entry.entry_id}_tripbook"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="Citroën ë-C3",
+            manufacturer="Citroën",
+            model="ë-C3 44 kWh",
+        )
+
+    @property
+    def native_value(self):
+        return len(self.manager.trips)
+
+    @property
+    def extra_state_attributes(self):
+        return {
+            "fahrt_aktiv": self.manager.active_trip is not None,
+            "aktuelle_fahrt": self.manager.active_trip,
+            "letzte_fahrt": self.manager.trips[-1] if self.manager.trips else None,
+            "fahrten": self.manager.trips,
+            "hinweis": "Fahrtende wird 46 Minuten nach Motor-Aus abgeschlossen. Energie und Verbrauch sind Schätzwerte aus der SOC-Differenz und 44-kWh-Akkukapazität. Bei HA-Neustart wird eine gespeicherte Fahrt fortgesetzt.",
+        }
