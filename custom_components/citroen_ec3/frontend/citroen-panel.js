@@ -61,7 +61,7 @@ class CitroenEc3Panel extends HTMLElement {
       '<article class="card"><div class="label">🛣️ Reichweite</div><div class="value">' + this._display("range","km") + '</div></article>' +
       '<article class="card"><div class="label">🧭 Kilometerstand</div><div class="value">' + this._display("odometer","km") + '</div></article>' +
       '<article class="card"><div class="label">⚡ Ladeleistung</div><div class="value">' + this._display("charging_power","W") + '</div></article></section>' +
-      energy + '<p class="notice">Die Werte werden direkt aus den in der Integration ausgewählten Home-Assistant-Entitäten gelesen. Nicht verfügbare Werte werden entsprechend gekennzeichnet.</p>';
+      energy;
   }
   _tripbookView() {
     const state = this._tripbook();
