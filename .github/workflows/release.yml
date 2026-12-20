@@ -13,7 +13,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements_test.txt
+      - name: Run Python tests
+        run: pytest -q
+
+  panel-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Check panel JavaScript syntax
+        run: node --check custom_components/citroen_ec3/frontend/citroen-panel.js
+      - name: Run panel behavior tests
+        run: node tests/test_panel.mjs
+
   publish:
+    needs: [python-tests, panel-tests]
     runs-on: ubuntu-latest
     steps:
       - name: Check out tagged source
