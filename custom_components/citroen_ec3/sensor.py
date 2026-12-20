@@ -50,6 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     await trip_manager.async_load()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = trip_manager
     entities.append(CitroenEC3TripbookSensor(entry, trip_manager))
+    entities.extend(CitroenEC3TripStatisticSensor(entry, trip_manager, metric) for metric in TRIP_STATISTICS)
     async_add_entities(entities)
     await trip_manager.async_start()
 
@@ -218,6 +219,49 @@ class CitroenEC3TripManager:
         )
         if self.entity:
             self.entity.async_write_ha_state()
+        for statistic in getattr(self, "statistics_entities", []):
+            statistic.async_write_ha_state()
+
+
+TRIP_STATISTICS = {
+    "distance": ("Gefahrene Kilometer (gespeicherte Fahrten)", "mdi:map-marker-distance", UnitOfLength.KILOMETERS),
+    "energy": ("Geschätzte Energie (gespeicherte Fahrten)", "mdi:lightning-bolt", UnitOfEnergy.KILO_WATT_HOUR),
+    "average": ("Durchschnittsverbrauch (gespeicherte Fahrten)", "mdi:chart-line", "kWh/100 km"),
+    "last_distance": ("Strecke letzte Fahrt", "mdi:map-marker-check", UnitOfLength.KILOMETERS),
+}
+
+
+class CitroenEC3TripStatisticSensor(SensorEntity):
+    _attr_has_entity_name = True
+
+    def __init__(self, entry: ConfigEntry, manager: CitroenEC3TripManager, metric: str) -> None:
+        self.manager = manager
+        self.metric = metric
+        name, icon, unit = TRIP_STATISTICS[metric]
+        self._attr_name = name
+        self._attr_icon = icon
+        self._attr_native_unit_of_measurement = unit
+        self._attr_unique_id = f"{entry.entry_id}_trip_{metric}"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="Citroën ë-C3",
+            manufacturer="Citroën",
+            model="ë-C3 44 kWh",
+        )
+        manager.statistics_entities = getattr(manager, "statistics_entities", []) + [self]
+
+    @property
+    def native_value(self):
+        trips = self.manager.trips
+        if self.metric == "distance":
+            return round(sum(float(t.get("distance_km", 0) or 0) for t in trips), 1)
+        if self.metric == "energy":
+            return round(sum(float(t.get("energy_kwh", 0) or 0) for t in trips), 2)
+        if self.metric == "last_distance":
+            return round(float(trips[-1].get("distance_km", 0) or 0), 1) if trips else 0
+        distance = sum(float(t.get("distance_km", 0) or 0) for t in trips)
+        energy = sum(float(t.get("energy_kwh", 0) or 0) for t in trips)
+        return round(energy / distance * 100, 2) if distance > 0 else 0
 
 
 class CitroenEC3TripbookSensor(SensorEntity):
