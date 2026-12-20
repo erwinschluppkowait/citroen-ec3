@@ -1,7 +1,7 @@
 {
   "domain": "citroen_ec3",
   "name": "Citroën ë-C3",
-  "version": "0.4.0-beta.1",
+  "version": "0.4.1-beta.1",
   "documentation": "https://github.com/erwinschluppkowait/citroen-ec3",
   "issue_tracker": "https://github.com/erwinschluppkowait/citroen-ec3/issues",
   "dependencies": [
