@@ -39,7 +39,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "range": entry.options.get("range_entity", entry.data.get("range_entity")),
             "motor": entry.options.get("motor_entity", entry.data.get("motor_entity")),
             "charging_power": entry.options.get("charging_power_entity", entry.data.get("charging_power_entity")),
-            "temperature": entry.options.get("temperature_entity", entry.data.get("temperature_entity")),
+            "temperature": entry.options.get("temperature_entity", entry.data.get("temperature_entity", "sensor.auto_ec3_temperatur")),
             "charged_daily": entry.options.get("charged_energy_daily_entity", entry.data.get("charged_energy_daily_entity")),
             "charged_monthly": entry.options.get("charged_energy_monthly_entity", entry.data.get("charged_energy_monthly_entity")),
             "charged_yearly": entry.options.get("charged_energy_yearly_entity", entry.data.get("charged_energy_yearly_entity")),
