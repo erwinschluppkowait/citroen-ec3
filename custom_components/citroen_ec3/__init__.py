@@ -12,30 +12,28 @@ from .const import DOMAIN
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 PANEL_URL_PATH = "citroen-ec3"
-PANEL_MODULE_URL = "/citroen_ec3/citroen-panel.js"
-PANEL_NAME = "citroen-ec3-panel"
-DATA_FRONTEND_REGISTERED = "frontend_registered"
+PANEL_STATIC_URL = "/citroen_ec3"
+PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js"
+STATIC_REGISTERED_KEY = f"{DOMAIN}_panel_static_registered"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up the vehicle entities and the dedicated sidebar panel."""
-    domain_data = hass.data.setdefault(DOMAIN, {})
+    """Set up vehicle entities and the dedicated sidebar panel."""
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    # Static HTTP routes survive config-entry unloads. Register the route only
-    # once per Home Assistant process to avoid duplicate-route errors on reload.
-    if not domain_data.get(DATA_FRONTEND_REGISTERED):
+    # Static HTTP routes survive a config-entry unload/reload in this HA process.
+    if not hass.data.get(STATIC_REGISTERED_KEY):
         frontend_path = Path(__file__).parent / "frontend"
         await hass.http.async_register_static_paths(
             [
                 StaticPathConfig(
-                    "/citroen_ec3",
+                    PANEL_STATIC_URL,
                     str(frontend_path),
                     cache_headers=False,
                 )
             ]
         )
-        domain_data[DATA_FRONTEND_REGISTERED] = True
+        hass.data[STATIC_REGISTERED_KEY] = True
 
     panel_config = {
         "entities": {
@@ -52,7 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await panel_custom.async_register_panel(
         hass,
-        webcomponent_name=PANEL_NAME,
+        webcomponent_name="citroen-ec3-panel",
         frontend_url_path=PANEL_URL_PATH,
         module_url=PANEL_MODULE_URL,
         sidebar_title="Citroën ë-C3",
@@ -72,5 +70,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
-        frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+        frontend.async_remove_panel(hass, PANEL_URL_PATH)
     return unload_ok
