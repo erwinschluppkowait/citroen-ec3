@@ -2,39 +2,34 @@
 
 from pathlib import Path
 
-from homeassistant.components import frontend, panel_custom
+from homeassistant.components import panel_custom
+from homeassistant.components.frontend import async_remove_panel
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 PANEL_URL_PATH = "citroen-ec3"
 PANEL_STATIC_URL = "/citroen_ec3"
-PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js"
-STATIC_REGISTERED_KEY = f"{DOMAIN}_panel_static_registered"
+PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js?v=0.3.0"
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the panel static files once during integration setup."""
+    frontend_path = Path(__file__).parent / "frontend"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(PANEL_STATIC_URL, str(frontend_path), cache_headers=False)]
+    )
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up vehicle entities and the dedicated sidebar panel."""
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
-    # Static HTTP routes survive a config-entry unload/reload in this HA process.
-    if not hass.data.get(STATIC_REGISTERED_KEY):
-        frontend_path = Path(__file__).parent / "frontend"
-        await hass.http.async_register_static_paths(
-            [
-                StaticPathConfig(
-                    PANEL_STATIC_URL,
-                    str(frontend_path),
-                    cache_headers=False,
-                )
-            ]
-        )
-        hass.data[STATIC_REGISTERED_KEY] = True
-
     panel_config = {
         "entities": {
             "soc": entry.data.get("soc_entity"),
@@ -47,7 +42,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "charged_yearly": entry.data.get("charged_energy_yearly_entity"),
         }
     }
-
     await panel_custom.async_register_panel(
         hass,
         webcomponent_name="citroen-ec3-panel",
@@ -67,8 +61,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if manager is not None:
         await manager.async_stop()
         hass.data[DOMAIN].pop(entry.entry_id, None)
-
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
-        frontend.async_remove_panel(hass, PANEL_URL_PATH)
+        async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
     return unload_ok
