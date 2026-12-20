@@ -38,7 +38,11 @@ def _number(hass: HomeAssistant, entity_id: str) -> float | None:
         return None
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     entities = []
     for key, name, suffix, device_class, unit, state_class in SENSOR_CONFIG:
         source_entity = entry.data.get(key)
@@ -81,7 +85,7 @@ class CitroenEC3Sensor(SensorEntity):
         )
 
     @property
-    def native_value(self):
+    def native_value(self) -> float | None:
         state = self.hass.states.get(self._source_entity)
         if state is None or state.state in ("unknown", "unavailable"):
             return None
@@ -114,9 +118,17 @@ class CitroenEC3TripManager:
         self.entity: CitroenEC3TripbookSensor | None = None
 
     async def async_load(self) -> None:
-        data = await self.store.async_load() or {}
-        self.trips = data.get("trips", [])
-        self.active_trip = data.get("active_trip")
+        data = await self.store.async_load()
+        if not isinstance(data, dict):
+            return
+        stored_trips = data.get("trips", [])
+        self.trips = (
+            [trip for trip in stored_trips if isinstance(trip, dict)]
+            if isinstance(stored_trips, list)
+            else []
+        )
+        active_trip = data.get("active_trip")
+        self.active_trip = active_trip if isinstance(active_trip, dict) else None
 
     async def async_start(self) -> None:
         motor = self.entry.data.get("motor_entity")
@@ -153,8 +165,10 @@ class CitroenEC3TripManager:
             self._cancel_end = None
         if self.active_trip is not None:
             return
-        soc_id = self.entry.data["soc_entity"]
-        odo_id = self.entry.data["odometer_entity"]
+        soc_id = self.entry.data.get("soc_entity")
+        odo_id = self.entry.data.get("odometer_entity")
+        if not soc_id or not odo_id:
+            return
         soc = _number(self.hass, soc_id)
         odo = _number(self.hass, odo_id)
         if soc is None or odo is None:
@@ -259,7 +273,7 @@ class CitroenEC3TripStatisticSensor(SensorEntity):
         manager.statistics_entities = getattr(manager, "statistics_entities", []) + [self]
 
     @property
-    def native_value(self):
+    def native_value(self) -> float:
         trips = self.manager.trips
         if self.metric == "distance":
             return round(sum(float(t.get("distance_km", 0) or 0) for t in trips), 1)
@@ -289,7 +303,7 @@ class CitroenEC3TripbookSensor(SensorEntity):
         )
 
     @property
-    def native_value(self):
+    def native_value(self) -> int:
         return len(self.manager.trips)
 
     @property
