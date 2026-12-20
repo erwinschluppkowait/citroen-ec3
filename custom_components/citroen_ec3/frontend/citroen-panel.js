@@ -12,11 +12,13 @@ class CitroenEc3Panel extends HTMLElement {
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
-  _display(key, unit) {
+  _display(key, unit, maximumFractionDigits = 1) {
     const state = this._entity(key);
     if (!state || ["unknown","unavailable","none"].includes(state.state)) return '<span class="missing">Nicht verfügbar</span>';
     const value = Number(String(state.state).replace(",", "."));
-    const formatted = Number.isFinite(value) ? new Intl.NumberFormat("de-DE",{maximumFractionDigits:1}).format(value) : this._escape(state.state);
+    const formatted = Number.isFinite(value)
+      ? new Intl.NumberFormat("de-DE", { maximumFractionDigits }).format(value)
+      : this._escape(state.state);
     const suffix = unit || state.attributes.unit_of_measurement || "";
     return formatted + (suffix ? '<span class="unit">' + this._escape(suffix) + '</span>' : "");
   }
@@ -34,9 +36,9 @@ class CitroenEc3Panel extends HTMLElement {
     let energy = "";
     if (hasEnergy) {
       energy = '<h2 class="section-title">Geladene Energie</h2><section class="energy-grid" aria-label="Geladene Energie">' +
-        '<article class="card"><div class="label">Heute</div><div class="value">' + this._display("charged_daily","kWh") + '</div></article>' +
-        '<article class="card"><div class="label">Dieser Monat</div><div class="value">' + this._display("charged_monthly","kWh") + '</div></article>' +
-        '<article class="card"><div class="label">Dieses Jahr</div><div class="value">' + this._display("charged_yearly","kWh") + '</div></article></section>';
+        '<article class="card"><div class="label">Heute</div><div class="value">' + this._display("charged_daily","kWh",2) + '</div></article>' +
+        '<article class="card"><div class="label">Dieser Monat</div><div class="value">' + this._display("charged_monthly","kWh",2) + '</div></article>' +
+        '<article class="card"><div class="label">Dieses Jahr</div><div class="value">' + this._display("charged_yearly","kWh",2) + '</div></article></section>';
     }
     this.shadowRoot.innerHTML = '<style>' + STYLES + '</style><main class="page">' +
       '<header class="hero"><div><h1>Citroën ë-C3</h1><p class="subtitle">Fahrzeugübersicht</p></div><div class="status"><span class="dot ' + (isOn ? "" : "off") + '"></span>' + motorLabel + '</div></header>' +
