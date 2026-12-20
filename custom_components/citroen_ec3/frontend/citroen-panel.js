@@ -58,7 +58,7 @@ class CitroenEc3Panel extends HTMLElement {
       '<circle cx="190" cy="178" r="37" fill="#101820"/><circle cx="190" cy="178" r="23" fill="#9eafb5"/><circle cx="190" cy="178" r="10" fill="#34434d"/><circle cx="457" cy="178" r="37" fill="#101820"/><circle cx="457" cy="178" r="23" fill="#9eafb5"/><circle cx="457" cy="178" r="10" fill="#34434d"/>' +
       '<path d="M95 153 Q111 159 131 157 M507 155 L546 157" stroke="#263b46" stroke-width="5" stroke-linecap="round"/><path d="M281 32 L389 35" stroke="#fff" stroke-width="3" opacity=".5"/>' +
       '</svg></div>' +
-      '<div class="vehicle-battery"><div class="battery-caption"><span>Batterie</span><strong>' + this._display("soc","%",0) + '</strong></div><div class="battery-track" role="progressbar" aria-label="Akkuladestand" aria-valuenow="' + soc + '" aria-valuemin="0" aria-valuemax="100"><span class="battery-fill" style="width:' + soc + '%"></span></div></div></section>';
+      '<div class="vehicle-battery"><div class="battery-caption"><span>Batterie</span><strong>' + this._display("soc","%",1) + '</strong></div><div class="battery-track" role="progressbar" aria-label="Akkuladestand" aria-valuenow="' + soc + '" aria-valuemin="0" aria-valuemax="100"><span class="battery-fill" style="width:' + soc + '%"></span></div></div></section>';
     const entities = this._panel.config.entities || {};
     const hasEnergy = ["charged_daily","charged_monthly","charged_yearly"].some(function(k){return Boolean(entities[k]);});
     let energy = "";
