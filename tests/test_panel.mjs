@@ -78,7 +78,7 @@ html = panel.shadowRoot.innerHTML;
 for (const expected of ["Fahrtenhistorie", "Erfasste Fahrten", "Gesamtstrecke", "10 km", "2,2 kWh", "Fahrt aktiv", "615 km"]) {
   assert.ok(html.includes(expected), "tripbook view contains: " + expected);
 }
-assert.ok(html.includes("geschätzten"), "estimated energy calculation is explained");
+assert.ok(html.includes("Schätzwerte"), "estimated energy calculation is explained");
 
 panel._activeView = "overview";
 panel.hass = { states: {
