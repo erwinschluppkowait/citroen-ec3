@@ -14,22 +14,28 @@ PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 PANEL_URL_PATH = "citroen-ec3"
 PANEL_MODULE_URL = "/citroen_ec3/citroen-panel.js"
 PANEL_NAME = "citroen-ec3-panel"
+DATA_FRONTEND_REGISTERED = "frontend_registered"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up the vehicle entities and the dedicated sidebar panel."""
+    domain_data = hass.data.setdefault(DOMAIN, {})
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    frontend_path = Path(__file__).parent / "frontend"
-    await hass.http.async_register_static_paths(
-        [
-            StaticPathConfig(
-                "/citroen_ec3",
-                str(frontend_path),
-                cache_headers=False,
-            )
-        ]
-    )
+    # Static HTTP routes survive config-entry unloads. Register the route only
+    # once per Home Assistant process to avoid duplicate-route errors on reload.
+    if not domain_data.get(DATA_FRONTEND_REGISTERED):
+        frontend_path = Path(__file__).parent / "frontend"
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    "/citroen_ec3",
+                    str(frontend_path),
+                    cache_headers=False,
+                )
+            ]
+        )
+        domain_data[DATA_FRONTEND_REGISTERED] = True
 
     panel_config = {
         "entities": {
