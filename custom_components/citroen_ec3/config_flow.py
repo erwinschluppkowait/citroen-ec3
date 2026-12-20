@@ -13,6 +13,7 @@ ENTITY_FIELDS = {
     "range_entity": ("Reichweite", "sensor", True),
     "motor_entity": ("Motorstatus", "binary_sensor", True),
     "charging_power_entity": ("Ladeleistung", "sensor", True),
+    "temperature_entity": ("Außentemperatur (optional)", "sensor", False),
     "charged_energy_daily_entity": ("Heute geladene Energie (optional)", "sensor", False),
     "charged_energy_monthly_entity": ("Diesen Monat geladene Energie (optional)", "sensor", False),
     "charged_energy_yearly_entity": ("Dieses Jahr geladene Energie (optional)", "sensor", False),
