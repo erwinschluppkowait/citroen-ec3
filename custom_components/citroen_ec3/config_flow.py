@@ -19,6 +19,21 @@ ENTITY_FIELDS = {
 }
 
 
+def _entity_schema(current: dict[str, Any]) -> vol.Schema:
+    schema = {}
+    for key, (_label, entity_domain, required) in ENTITY_FIELDS.items():
+        field = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain=entity_domain, multiple=False)
+        )
+        default = current.get(key)
+        if required:
+            marker = vol.Required(key, default=default) if default else vol.Required(key)
+        else:
+            marker = vol.Optional(key, default=default) if default else vol.Optional(key)
+        schema[marker] = field
+    return vol.Schema(schema)
+
+
 class CitroenEC3ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -27,12 +42,32 @@ class CitroenEC3ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(DOMAIN)
             self._abort_if_unique_id_configured()
             return self.async_create_entry(title="Citroën ë-C3", data=user_input)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=_entity_schema({}),
+        )
 
-        schema = {}
-        for key, (_label, entity_domain, required) in ENTITY_FIELDS.items():
-            field = selector.EntitySelector(
-                selector.EntitySelectorConfig(domain=entity_domain, multiple=False)
+    @staticmethod
+    def async_get_options_flow(config_entry):
+        return CitroenEC3OptionsFlow(config_entry)
+
+
+class CitroenEC3OptionsFlow(config_entries.OptionsFlow):
+    """Allow entity mappings to be corrected without removing the integration."""
+
+    def __init__(self, config_entry):
+        self.config_entry = config_entry
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None):
+        if user_input is not None:
+            self.hass.config_entries.async_update_entry(
+                self.config_entry, options=user_input
             )
-            schema[vol.Required(key) if required else vol.Optional(key)] = field
+            await self.hass.config_entries.async_reload(self.config_entry.entry_id)
+            return self.async_create_entry(title="", data=user_input)
 
-        return self.async_show_form(step_id="user", data_schema=vol.Schema(schema))
+        current = {**self.config_entry.data, **self.config_entry.options}
+        return self.async_show_form(
+            step_id="init",
+            data_schema=_entity_schema(current),
+        )
