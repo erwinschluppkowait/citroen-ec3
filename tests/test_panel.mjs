@@ -4,7 +4,13 @@ import vm from "node:vm";
 
 class FakeElement {
   constructor() { this.shadowRoot = null; }
-  attachShadow() { this.shadowRoot = { innerHTML: "" }; return this.shadowRoot; }
+  attachShadow() {
+    this.shadowRoot = {
+      innerHTML: "",
+      addEventListener(name, handler) { this.clickHandler = handler; },
+    };
+    return this.shadowRoot;
+  }
 }
 const registry = new Map();
 const context = {
@@ -42,20 +48,43 @@ panel.hass = { states: {
   "sensor.daily": { state: "0.01", attributes: { unit_of_measurement: "kWh" } },
   "sensor.monthly": { state: "0.03", attributes: { unit_of_measurement: "kWh" } },
   "sensor.yearly": { state: "0.03", attributes: { unit_of_measurement: "kWh" } },
+  "sensor.citroen_e_c3_fahrtenbuch": { state: "2", attributes: {
+    fahrt_aktiv: true,
+    aktuelle_fahrt: { start_time: "2026-12-20T08:30:00+01:00", start_soc: 95, start_odometer: 615 },
+    fahrten: [{
+      date: "2026-12-19T17:36:00+01:00",
+      start_soc: 100,
+      end_soc: 95,
+      start_odometer: 605,
+      end_odometer: 615,
+      distance_km: 10,
+      energy_kwh: 2.2,
+      consumption_kwh_100km: 22,
+      duration_minutes: 18,
+    }],
+  } },
 } };
-const html = panel.shadowRoot.innerHTML;
-for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Akkuladestand", "Reichweite", "Kilometerstand", "Ladeleistung", "Geladene Energie"]) {
-  assert.ok(html.includes(expected), `panel contains: ${expected}`);
+let html = panel.shadowRoot.innerHTML;
+for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Akkuladestand", "Reichweite", "Kilometerstand", "Ladeleistung", "Geladene Energie", "Fahrtenbuch"]) {
+  assert.ok(html.includes(expected), "panel contains: " + expected);
 }
 assert.ok(html.includes("87,5"), "numbers are formatted using German locale");
 assert.ok(html.includes("1") && html.includes("W"), "charging power value and unit are displayed");
 assert.ok(html.includes("0,01"), "small daily energy values are not rounded to zero");
 assert.ok((html.match(/0,03/g) || []).length >= 2, "monthly and yearly energy values retain two decimals");
 
+panel.shadowRoot.clickHandler({ target: { getAttribute: (name) => name === "data-view" ? "trips" : null } });
+html = panel.shadowRoot.innerHTML;
+for (const expected of ["Fahrtenhistorie", "Erfasste Fahrten", "Gesamtstrecke", "10 km", "2,2 kWh", "Fahrt aktiv", "615 km"]) {
+  assert.ok(html.includes(expected), "tripbook view contains: " + expected);
+}
+assert.ok(html.includes("geschätzten"), "estimated energy calculation is explained");
+
+panel._activeView = "overview";
 panel.hass = { states: {
   "sensor.soc": { state: "unavailable", attributes: {} },
   "binary_sensor.motor": { state: "off", attributes: {} },
 } };
 assert.ok(panel.shadowRoot.innerHTML.includes("Nicht verfügbar"));
 assert.ok(panel.shadowRoot.innerHTML.includes("Fahrzeug ausgeschaltet"));
-console.log("Sidebar panel tests passed");
+console.log("Sidebar panel and tripbook tests passed");
