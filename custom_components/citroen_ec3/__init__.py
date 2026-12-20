@@ -17,7 +17,7 @@ PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PANEL_URL_PATH = "citroen-ec3"
 PANEL_STATIC_URL = "/citroen_ec3"
-PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js?v=0.3.1-beta.1"
+PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js?v=0.4.0-beta.1"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
