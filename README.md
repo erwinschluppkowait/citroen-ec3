@@ -8,7 +8,7 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 2. Menü oben rechts → Benutzerdefinierte Repositories.
 3. Repository-URL `https://github.com/erwinschluppkowait/citroen-ec3` eintragen.
 4. Kategorie **Integration** auswählen und hinzufügen.
-5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.3.0-beta.1` auswählen.
+5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.3.1-beta.1` auswählen.
 6. Home Assistant neu starten.
 
 ## Manuelle Installation
@@ -20,9 +20,11 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 
 Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht neu anlegen, damit der gespeicherte Fahrtenbuch-Verlauf erhalten bleibt.
 
-## Version 0.3.0-beta.1 – Vorabversion
+## Version 0.3.1-beta.1 – Vorabversion
 
 Diese Beta enthält:
+- Energieanzeigen mit zwei Nachkommastellen, damit kleine Lademengen nicht als 0 kWh erscheinen.
+- Korrekte Darstellung der Ladeleistung einschließlich Einheit.
 - Eigenständiger Menüpunkt „Citroën ë-C3“ in der Home-Assistant-Seitenleiste.
 - Erste grafische Fahrzeugübersicht mit Akkuladestand, Reichweite, Kilometerstand und Ladeleistung.
 - Optionale Anzeige der täglich, monatlich und jährlich geladenen Energie.
