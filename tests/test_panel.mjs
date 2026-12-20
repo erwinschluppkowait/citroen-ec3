@@ -35,6 +35,7 @@ panel.panel = { config: { entities: {
   odometer: "sensor.odo",
   motor: "binary_sensor.motor",
   charging_power: "sensor.power",
+  temperature: "sensor.temperature",
   charged_daily: "sensor.daily",
   charged_monthly: "sensor.monthly",
   charged_yearly: "sensor.yearly",
@@ -45,6 +46,7 @@ panel.hass = { states: {
   "sensor.odo": { state: "1234", attributes: {} },
   "binary_sensor.motor": { state: "on", attributes: {} },
   "sensor.power": { state: "1.0", attributes: { unit_of_measurement: "W" } },
+  "sensor.temperature": { state: "9.5", attributes: { unit_of_measurement: "°C" } },
   "sensor.daily": { state: "0.01", attributes: { unit_of_measurement: "kWh" } },
   "sensor.monthly": { state: "0.03", attributes: { unit_of_measurement: "kWh" } },
   "sensor.yearly": { state: "0.03", attributes: { unit_of_measurement: "kWh" } },
@@ -65,7 +67,7 @@ panel.hass = { states: {
   } },
 } };
 let html = panel.shadowRoot.innerHTML;
-for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Akkuladestand", "Reichweite", "Kilometerstand", "Ladeleistung", "Geladene Energie", "Fahrtenbuch"]) {
+for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Batterie", "Reichweite", "Kilometerstand", "Ladeleistung", "Geladene Energie", "Fahrtenbuch", "9,5", "°C"]) {
   assert.ok(html.includes(expected), "panel contains: " + expected);
 }
 assert.ok(html.includes("87,5"), "numbers are formatted using German locale");
