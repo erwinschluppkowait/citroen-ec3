@@ -48,7 +48,7 @@ for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Akkuladestand", "Re
   assert.ok(html.includes(expected), `panel contains: ${expected}`);
 }
 assert.ok(html.includes("87,5"), "numbers are formatted using German locale");
-assert.ok(html.includes('>1<span class="unit"> W</span>'), "charging power value and unit are displayed");
+assert.match(html, />1\\s*<span class="unit">\\s*W<\\/span>/, "charging power value and unit are displayed");
 assert.ok(html.includes("0,01"), "small daily energy values are not rounded to zero");
 assert.ok((html.match(/0,03/g) || []).length >= 2, "monthly and yearly energy values retain two decimals");
 
