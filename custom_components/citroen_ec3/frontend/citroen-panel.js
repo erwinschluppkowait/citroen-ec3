@@ -69,7 +69,7 @@ class CitroenEc3Panel extends HTMLElement {
   _csvCell(value) {
     let text = value == null ? "" : String(value);
     // Prevent spreadsheet formula execution for imported or externally edited values.
-    if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+    if (typeof value === "string" && /^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
   _tripbookCsv() {
