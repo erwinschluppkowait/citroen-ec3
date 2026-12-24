@@ -101,8 +101,8 @@ def test_statistics_and_tripbook_attributes(manager, config_entry):
 
 
 @pytest.mark.asyncio
-async def test_trip_history_is_limited_to_latest_200(manager, fake_hass):
-    manager.trips = [{"distance_km": float(i)} for i in range(200)]
+async def test_trip_history_is_never_truncated(manager, fake_hass):
+    manager.trips = [{"distance_km": float(i)} for i in range(250)]
     fake_hass.states.set("sensor.soc", "89")
     fake_hass.states.set("sensor.odometer", "510")
     manager.active_trip = {
@@ -111,6 +111,38 @@ async def test_trip_history_is_limited_to_latest_200(manager, fake_hass):
         "start_odometer": 500,
     }
     manager._finish_trip(None)
-    assert len(manager.trips) == 200
+    assert len(manager.trips) == 251
+    assert manager.trips[0]["distance_km"] == 0
     assert manager.trips[-1]["distance_km"] == 10
     await asyncio.gather(*fake_hass.created_tasks)
+
+
+@pytest.mark.asyncio
+async def test_existing_trip_storage_schema_is_loaded_without_data_loss(manager):
+    existing = [
+        {"date": f"2026-01-{day:02d}T08:00:00+01:00", "distance_km": float(day)}
+        for day in range(1, 21)
+    ]
+    manager.store.async_load.return_value = {
+        "trips": existing,
+        "active_trip": {"start_time": "2026-12-24T08:00:00+01:00", "start_soc": 90, "start_odometer": 1234},
+    }
+    await manager.async_load()
+    assert manager.trips == existing
+    assert manager.active_trip == {
+        "start_time": "2026-12-24T08:00:00+01:00", "start_soc": 90, "start_odometer": 1234
+    }
+
+
+@pytest.mark.asyncio
+async def test_save_uses_independent_snapshots_and_flushes_on_stop(manager, fake_hass):
+    manager.trips = [{"distance_km": 10}]
+    manager._save_and_update()
+    manager.trips.append({"distance_km": 20})
+    manager._save_and_update()
+    await manager.async_stop()
+    assert manager.store.async_save.await_count == 2
+    first = manager.store.async_save.await_args_list[0].args[0]
+    second = manager.store.async_save.await_args_list[1].args[0]
+    assert first["trips"] == [{"distance_km": 10}]
+    assert second["trips"] == [{"distance_km": 10}, {"distance_km": 20}]
