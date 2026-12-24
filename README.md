@@ -53,3 +53,12 @@ Die Fahrtenhistorie wird über Home Assistants `Store` dauerhaft unter einem int
 Im Seitenleistenbereich **Fahrtenbuch** kann die vollständige gespeicherte Historie über **CSV exportieren** als UTF-8-CSV-Datei mit Semikolon-Trennzeichen heruntergeladen und beispielsweise in Excel geöffnet werden. Der Export enthält Start- und Endzeit, Dauer, Kilometerstände, Strecke, SOC-Werte sowie geschätzte Energie und Verbrauch. Textfelder werden gegen Tabellenkalkulations-Formeln abgesichert.
 
 Beim Entladen der Integration werden noch ausstehende Speichervorgänge abgewartet. Schreibvorgänge verwenden unveränderliche Momentaufnahmen und werden serialisiert, damit ein älterer Speichervorgang keinen neueren Datenstand überschreibt.
+
+
+## Phase 3 – Fahrtenbuch und Verbrauchsanalyse
+
+Die Fahrtenbuchansicht bietet Zeitfilter für 7 Tage, 30 Tage, 8 Wochen oder die gesamte Historie. Kennzahlen zeigen Fahrtenanzahl, Gesamtstrecke und gewichteten Durchschnittsverbrauch des ausgewählten Zeitraums. Ergänzend werden die geschätzte Fahrenergie für heute, den aktuellen Monat und das aktuelle Jahr, der Durchschnitt der letzten zehn Fahrten sowie eine rechnerische Reichweitenhochrechnung auf Basis der fest hinterlegten 44-kWh-Batterie dargestellt.
+
+Abgeschlossene Fahrten lassen sich aufklappen und zeigen Strecke, geschätzte Energie, Verbrauch, SOC-Veränderung, Dauer, Kilometerstände und – falls verfügbar – die Außentemperatur. Bei neuen Fahrten werden Temperaturwerte zu Beginn und Ende erfasst; der Mittelwert wird für den Temperaturvergleich in vier Temperaturbereichen verwendet. Fehlende Temperaturwerte bleiben leer und werden nicht als 0 °C interpretiert.
+
+Der CSV-Export enthält weiterhin immer die vollständige Fahrtenhistorie, unabhängig vom ausgewählten Zeitfilter, und umfasst zusätzlich Start-, End- und Durchschnittstemperatur. Bestehende Fahrten und das bisherige Speicherformat bleiben erhalten.
