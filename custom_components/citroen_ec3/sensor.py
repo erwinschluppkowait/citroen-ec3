@@ -184,7 +184,7 @@ class CitroenEC3TripManager:
         odo = _number(self.hass, odo_id)
         if soc is None or odo is None:
             return
-        temperature_id = self.entry.options.get("temperature_entity", self.entry.data.get("temperature_entity", "sensor.auto_ec3_temperatur"))
+        temperature_id = getattr(self.entry, "options", {}).get("temperature_entity", self.entry.data.get("temperature_entity", "sensor.auto_ec3_temperatur"))
         temperature = _number(self.hass, temperature_id) if temperature_id else None
         self.active_trip = {
             "start_time": dt_util.now().isoformat(),
