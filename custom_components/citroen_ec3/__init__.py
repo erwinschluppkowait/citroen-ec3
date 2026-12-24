@@ -17,7 +17,7 @@ PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PANEL_URL_PATH = "citroen-ec3"
 PANEL_STATIC_URL = "/citroen_ec3"
-PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js?v=0.4.1-beta.1"
+PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/citroen-panel.js?v=0.4.1-phase2"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -40,6 +40,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "motor": entry.options.get("motor_entity", entry.data.get("motor_entity")),
             "charging_power": entry.options.get("charging_power_entity", entry.data.get("charging_power_entity")),
             "temperature": entry.options.get("temperature_entity", entry.data.get("temperature_entity", "sensor.auto_ec3_temperatur")),
+            "location": entry.options.get("location_entity", entry.data.get("location_entity")),
             "charged_daily": entry.options.get("charged_energy_daily_entity", entry.data.get("charged_energy_daily_entity")),
             "charged_monthly": entry.options.get("charged_energy_monthly_entity", entry.data.get("charged_energy_monthly_entity")),
             "charged_yearly": entry.options.get("charged_energy_yearly_entity", entry.data.get("charged_energy_yearly_entity")),
