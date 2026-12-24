@@ -230,7 +230,7 @@ class CitroenEC3TripManager:
             duration_minutes = round((end_time - start_time).total_seconds() / 60) if start_time else None
         except (TypeError, ValueError):
             duration_minutes = None
-        temperature_id = self.entry.options.get("temperature_entity", self.entry.data.get("temperature_entity", "sensor.auto_ec3_temperatur"))
+        temperature_id = getattr(self.entry, "options", {}).get("temperature_entity", self.entry.data.get("temperature_entity", "sensor.auto_ec3_temperatur"))
         end_temperature = _number(self.hass, temperature_id) if temperature_id else None
         start_temperature = start.get("start_temperature")
         average_temperature = (
