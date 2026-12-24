@@ -131,7 +131,7 @@ class CitroenEc3Panel extends HTMLElement {
     }), "energy_kwh");
     const bands = [{label:"unter 0 °C",min:-Infinity,max:0},{label:"0–10 °C",min:0,max:10},{label:"10–20 °C",min:10,max:20},{label:"ab 20 °C",min:20,max:Infinity}];
     const tempRows = bands.map((band) => {
-      const rows = allTrips.filter((trip) => Number.isFinite(Number(trip.average_temperature)) && Number(trip.average_temperature) >= band.min && Number(trip.average_temperature) < band.max && Number(trip.distance_km) > 0);
+      const rows = allTrips.filter((trip) => trip.average_temperature != null && Number.isFinite(Number(trip.average_temperature)) && Number(trip.average_temperature) >= band.min && Number(trip.average_temperature) < band.max && Number(trip.distance_km) > 0);
       const km = sum(rows, "distance_km"), kwh = sum(rows, "energy_kwh");
       return rows.length ? '<div><span>' + band.label + ' (' + rows.length + ' Fahrten)</span><strong>' + this._number(kwh / km * 100,1) + ' kWh/100 km</strong></div>' : "";
     }).join("");
