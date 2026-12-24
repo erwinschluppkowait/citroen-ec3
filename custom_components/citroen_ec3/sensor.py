@@ -184,10 +184,13 @@ class CitroenEC3TripManager:
         odo = _number(self.hass, odo_id)
         if soc is None or odo is None:
             return
+        temperature_id = self.entry.options.get("temperature_entity", self.entry.data.get("temperature_entity", "sensor.auto_ec3_temperatur"))
+        temperature = _number(self.hass, temperature_id) if temperature_id else None
         self.active_trip = {
             "start_time": dt_util.now().isoformat(),
             "start_soc": soc,
             "start_odometer": odo,
+            "start_temperature": temperature,
         }
         self._save_and_update()
 
@@ -227,9 +230,20 @@ class CitroenEC3TripManager:
             duration_minutes = round((end_time - start_time).total_seconds() / 60) if start_time else None
         except (TypeError, ValueError):
             duration_minutes = None
+        temperature_id = self.entry.options.get("temperature_entity", self.entry.data.get("temperature_entity", "sensor.auto_ec3_temperatur"))
+        end_temperature = _number(self.hass, temperature_id) if temperature_id else None
+        start_temperature = start.get("start_temperature")
+        average_temperature = (
+            (float(start_temperature) + end_temperature) / 2
+            if start_temperature is not None and end_temperature is not None
+            else start_temperature if start_temperature is not None else end_temperature
+        )
         trip = {
             "date": start["start_time"],
             "end_time": end_time.isoformat(),
+            "start_temperature": start_temperature,
+            "end_temperature": end_temperature,
+            "average_temperature": round(average_temperature, 1) if average_temperature is not None else None,
             "duration_minutes": duration_minutes,
             "start_odometer": round(float(start["start_odometer"]), 1),
             "end_odometer": round(odo, 1),
