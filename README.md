@@ -41,3 +41,12 @@ Automatisierte Python-Tests sowie JavaScript-Syntax- und Panel-Verhaltenstests l
 ## Hinweise zum Fahrtenbuch
 
 Fahrtende wird 46 Minuten nach Motor-Aus abgeschlossen. Energie und Verbrauch sind Schätzwerte aus der SOC-Differenz und der angenommenen 44-kWh-Akkukapazität. Rundung der SOC-Anzeige, Rekuperation und zwischenzeitliches Laden können die Werte beeinflussen.
+
+
+## Fahrtenbuch – interne Speicherung und CSV-Export
+
+Die Fahrtenhistorie wird über Home Assistants `Store` dauerhaft unter einem integrationsspezifischen Speicher-Schlüssel abgelegt. Die bestehende Speicher-Version und der bisherige Schlüssel bleiben erhalten, damit bereits gespeicherte Fahrten aus älteren Beta-Versionen beim Update weiterverwendet werden. Es gibt keine automatische Begrenzung auf die letzten 200 Fahrten mehr.
+
+Im Seitenleistenbereich **Fahrtenbuch** kann die vollständige gespeicherte Historie über **CSV exportieren** als UTF-8-CSV-Datei mit Semikolon-Trennzeichen heruntergeladen und beispielsweise in Excel geöffnet werden. Der Export enthält Start- und Endzeit, Dauer, Kilometerstände, Strecke, SOC-Werte sowie geschätzte Energie und Verbrauch. Textfelder werden gegen Tabellenkalkulations-Formeln abgesichert.
+
+Beim Entladen der Integration werden noch ausstehende Speichervorgänge abgewartet. Schreibvorgänge verwenden unveränderliche Momentaufnahmen und werden serialisiert, damit ein älterer Speichervorgang keinen neueren Datenstand überschreibt.
