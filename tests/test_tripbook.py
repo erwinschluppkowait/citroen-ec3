@@ -146,3 +146,36 @@ async def test_save_uses_independent_snapshots_and_flushes_on_stop(manager, fake
     second = manager.store.async_save.await_args_list[1].args[0]
     assert first["trips"] == [{"distance_km": 10}]
     assert second["trips"] == [{"distance_km": 10}, {"distance_km": 20}]
+
+@pytest.mark.asyncio
+async def test_trip_captures_start_end_and_average_temperature(manager, fake_hass):
+    fake_hass.states.set("sensor.soc", "90")
+    fake_hass.states.set("sensor.odometer", "500")
+    fake_hass.states.set("sensor.auto_ec3_temperatur", "4")
+    manager._start_trip()
+    assert manager.active_trip["start_temperature"] == 4
+
+    fake_hass.states.set("sensor.soc", "80")
+    fake_hass.states.set("sensor.odometer", "510")
+    fake_hass.states.set("sensor.auto_ec3_temperatur", "8")
+    manager._finish_trip(None)
+
+    trip = manager.trips[-1]
+    assert trip["start_temperature"] == 4
+    assert trip["end_temperature"] == 8
+    assert trip["average_temperature"] == 6
+    await asyncio.gather(*fake_hass.created_tasks)
+
+
+@pytest.mark.asyncio
+async def test_trip_temperature_is_optional(manager, fake_hass):
+    fake_hass.states.set("sensor.soc", "90")
+    fake_hass.states.set("sensor.odometer", "500")
+    manager._start_trip()
+    assert manager.active_trip["start_temperature"] is None
+
+    fake_hass.states.set("sensor.soc", "80")
+    fake_hass.states.set("sensor.odometer", "510")
+    manager._finish_trip(None)
+    assert manager.trips[-1]["average_temperature"] is None
+    await asyncio.gather(*fake_hass.created_tasks)
