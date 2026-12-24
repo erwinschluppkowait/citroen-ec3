@@ -13,7 +13,16 @@ class FakeElement {
   }
 }
 const registry = new Map();
+let exportedBlob = null;
+let exportedAnchor = null;
+class FakeBlob { constructor(parts, options) { this.parts = parts; this.options = options; exportedBlob = this; } }
 const context = {
+  Blob: FakeBlob,
+  URL: { createObjectURL: () => "blob:test-csv", revokeObjectURL: () => {} },
+  document: {
+    body: { appendChild: (node) => { exportedAnchor = node; } },
+    createElement: () => ({ style: {}, click() { this.clicked = true; }, remove() { this.removed = true; } }),
+  },
   HTMLElement: FakeElement,
   customElements: {
     get: (name) => registry.get(name),
@@ -79,10 +88,19 @@ assert.ok((html.match(/0,03/g) || []).length >= 2, "monthly and yearly energy va
 
 panel.shadowRoot.clickHandler({ target: { getAttribute: (name) => name === "data-view" ? "trips" : null } });
 html = panel.shadowRoot.innerHTML;
-for (const expected of ["Fahrtenhistorie", "Erfasste Fahrten", "Gesamtstrecke", "10 km", "2,2 kWh", "Fahrt aktiv", "615 km"]) {
+for (const expected of ["Fahrtenhistorie", "Erfasste Fahrten", "Gesamtstrecke", "10 km", "2,2 kWh", "Fahrt aktiv", "615 km", "CSV exportieren (1 Fahrten)"]) {
   assert.ok(html.includes(expected), "tripbook view contains: " + expected);
 }
 assert.ok(html.includes("Schätzwerte"), "estimated energy calculation is explained");
+const csv = panel._tripbookCsv();
+assert.ok(csv.startsWith("\\uFEFF"), "CSV includes UTF-8 BOM for spreadsheet compatibility");
+assert.ok(csv.includes("Datum"), "CSV contains German column headers");
+assert.ok(csv.includes("10"), "CSV includes trip values");
+panel.shadowRoot.clickHandler({ target: { getAttribute: (name) => name === "data-action" ? "export-csv" : null } });
+assert.equal(exportedAnchor.download, "citroen-ec3-fahrtenbuch.csv", "CSV uses a descriptive filename");
+assert.equal(exportedAnchor.href, "blob:test-csv", "CSV download uses a generated browser blob URL");
+assert.equal(exportedAnchor.clicked, true, "export button starts a file download");
+assert.equal(exportedBlob.options.type, "text/csv;charset=utf-8", "CSV has UTF-8 content type");
 
 panel._activeView = "overview";
 panel.hass = { states: {
