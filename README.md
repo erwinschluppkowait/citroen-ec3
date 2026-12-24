@@ -22,13 +22,16 @@ Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht n
 
 ## Version 0.4.1-beta.3 – Vorabversion
 
-Diese Beta ergänzt das Fahrtenbuch um eine grafische Fahrzeugkarte mit dem hellblauen Citroën ë-C3, Reichweite, Außentemperatur und Akkuladestand.
+Diese Beta enthält eine grafische Fahrzeugübersicht für den hellblauen Citroën ë-C3 mit Reichweite, Außentemperatur, Akkuladestand, Kilometerstand, Ladeleistung, fest hinterlegter 44-kWh-Akkukapazität und optionalem Fahrzeugstandort.
 
 - Eigener Menüpunkt „Citroën ë-C3“ in der Home-Assistant-Seitenleiste.
 - Navigation zwischen Fahrzeugübersicht und Fahrtenbuch.
 - Fahrzeugkarte mit dem bereitgestellten hellblauen ë-C3-Bild.
 - Die Außentemperatur wird standardmäßig aus `sensor.auto_ec3_temperatur` gelesen und kann in den Integrationseinstellungen angepasst werden.
 - Kilometerstand und Ladeleistung bleiben als separate Live-Werte sichtbar.
+- Fahrzeugkarte nutzt die volle verfügbare Breite; die Fahrzeugdaten sind als übersichtliches Raster angeordnet.
+- Optionaler Fahrzeugstandort kann in den Integrationseinstellungen über eine `device_tracker`-Entität zugeordnet werden. Bestehende Einträge ohne Standort-Zuordnung bleiben kompatibel.
+- Die Akkukapazität wird mit den für dieses Fahrzeug hinterlegten 44 kWh angezeigt; der fehlerhafte Kapazitätssensor wird dafür nicht verwendet.
 - Optionale Tages-, Monats- und Jahreswerte der geladenen Energie mit zwei Nachkommastellen.
 - Fahrtenhistorie mit Datum, Strecke, geschätzter Energie, Verbrauch und SOC-Veränderung.
 - Zusammenfassung mit Anzahl der Fahrten, Gesamtstrecke und geschätztem Durchschnittsverbrauch.
