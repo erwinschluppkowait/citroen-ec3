@@ -1,3 +1,6 @@
+import asyncio
+import copy
+import logging
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
@@ -11,6 +14,8 @@ from homeassistant.helpers.event import async_track_state_change_event, async_ca
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
 
 TRIP_END_DELAY_SECONDS = 46 * 60
 BATTERY_CAPACITY_KWH = 44.0
@@ -116,12 +121,16 @@ class CitroenEC3TripManager:
         self._cancel_end = None
         self._listeners = []
         self.entity: CitroenEC3TripbookSensor | None = None
+        self._save_lock = asyncio.Lock()
+        self._save_task: asyncio.Task | None = None
 
     async def async_load(self) -> None:
         data = await self.store.async_load()
         if not isinstance(data, dict):
             return
-        stored_trips = data.get("trips", [])
+        # Keep the existing Store key and schema version: this reads the history
+        # written by previous beta versions without resetting or migrating it away.
+        stored_trips = data.get("trips", data.get("fahrten", []))
         self.trips = (
             [trip for trip in stored_trips if isinstance(trip, dict)]
             if isinstance(stored_trips, list)
@@ -147,6 +156,8 @@ class CitroenEC3TripManager:
         if self._cancel_end:
             self._cancel_end()
             self._cancel_end = None
+        if self._save_task is not None:
+            await self._save_task
 
     @callback
     def _motor_changed(self, event) -> None:
@@ -230,19 +241,32 @@ class CitroenEC3TripManager:
             "energy_method": "Schätzung aus SOC-Differenz und 44-kWh-Akkukapazität",
         }
         if distance > 0:
+            # Never silently discard older trips: the internal Store is the
+            # authoritative long-term history and CSV export reads this full list.
             self.trips.append(trip)
-            self.trips = self.trips[-200:]
         self.active_trip = None
         self._save_and_update()
 
     def _save_and_update(self) -> None:
-        self.hass.async_create_task(
-            self.store.async_save({"trips": self.trips, "active_trip": self.active_trip})
-        )
+        # Snapshot mutable state before scheduling the write. Serialize Store
+        # writes so a slower earlier write cannot overwrite a newer snapshot.
+        snapshot = {
+            "trips": copy.deepcopy(self.trips),
+            "active_trip": copy.deepcopy(self.active_trip),
+        }
+        self._save_task = self.hass.async_create_task(self._async_save(snapshot))
         if self.entity:
             self.entity.async_write_ha_state()
         for statistic in getattr(self, "statistics_entities", []):
             statistic.async_write_ha_state()
+
+    async def _async_save(self, snapshot: dict[str, Any]) -> None:
+        try:
+            async with self._save_lock:
+                await self.store.async_save(snapshot)
+        except Exception:
+            _LOGGER.exception("Fahrtenbuch konnte nicht dauerhaft gespeichert werden")
+            raise
 
 
 TRIP_STATISTICS = {
