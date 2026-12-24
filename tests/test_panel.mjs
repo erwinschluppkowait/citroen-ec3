@@ -93,9 +93,10 @@ for (const expected of ["Fahrtenhistorie", "Erfasste Fahrten", "Gesamtstrecke", 
 }
 assert.ok(html.includes("Schätzwerte"), "estimated energy calculation is explained");
 const csv = panel._tripbookCsv();
-assert.ok(csv.startsWith("\\uFEFF"), "CSV includes UTF-8 BOM for spreadsheet compatibility");
+assert.ok(csv.startsWith(String.fromCharCode(0xFEFF)), "CSV includes UTF-8 BOM for spreadsheet compatibility");
 assert.ok(csv.includes("Datum"), "CSV contains German column headers");
 assert.ok(csv.includes("10"), "CSV includes trip values");
+assert.equal(panel._csvCell("=2+2"), "'=2+2", "CSV neutralizes spreadsheet formulas in text fields");
 panel.shadowRoot.clickHandler({ target: { getAttribute: (name) => name === "data-action" ? "export-csv" : null } });
 assert.equal(exportedAnchor.download, "citroen-ec3-fahrtenbuch.csv", "CSV uses a descriptive filename");
 assert.equal(exportedAnchor.href, "blob:test-csv", "CSV download uses a generated browser blob URL");
