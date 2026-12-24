@@ -45,6 +45,7 @@ panel.panel = { config: { entities: {
   motor: "binary_sensor.motor",
   charging_power: "sensor.power",
   temperature: "sensor.temperature",
+  location: "device_tracker.car",
   charged_daily: "sensor.daily",
   charged_monthly: "sensor.monthly",
   charged_yearly: "sensor.yearly",
@@ -56,6 +57,7 @@ panel.hass = { states: {
   "binary_sensor.motor": { state: "on", attributes: {} },
   "sensor.power": { state: "1.0", attributes: { unit_of_measurement: "W" } },
   "sensor.temperature": { state: "9.5", attributes: { unit_of_measurement: "°C" } },
+  "device_tracker.car": { state: "Minden", attributes: {} },
   "sensor.daily": { state: "0.01", attributes: { unit_of_measurement: "kWh" } },
   "sensor.monthly": { state: "0.03", attributes: { unit_of_measurement: "kWh" } },
   "sensor.yearly": { state: "0.03", attributes: { unit_of_measurement: "kWh" } },
@@ -76,9 +78,9 @@ panel.hass = { states: {
   } },
 } };
 let html = panel.shadowRoot.innerHTML;
-assert.ok(html.includes("width:calc(50% - 7px)"), "vehicle card uses half width on desktop");
-assert.ok(html.includes("@media(max-width:760px){.vehicle-card{width:calc(50% - 7px);"), "vehicle card keeps half width on small screens");
-for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Batterie", "Reichweite", "Kilometerstand", "Ladeleistung", "Geladene Energie", "Fahrtenbuch", "9,5", "°C"]) {
+assert.ok(html.includes("width:100%"), "vehicle card spans the overview width");
+assert.ok(html.includes("@media(max-width:760px){.vehicle-card{width:100%;"), "vehicle card spans the available width on small screens");
+for (const expected of ["Citroën ë-C3", "Fahrzeug aktiv", "Batterie", "Reichweite", "Kilometerstand", "Ladeleistung", "Geladene Energie", "Fahrzeugdaten", "Akkukapazität", "44", "Fahrzeugstandort", "Minden", "Fahrtenbuch", "9,5", "°C"]) {
   assert.ok(html.includes(expected), "panel contains: " + expected);
 }
 assert.ok(html.includes("87,5"), "numbers are formatted using German locale");
