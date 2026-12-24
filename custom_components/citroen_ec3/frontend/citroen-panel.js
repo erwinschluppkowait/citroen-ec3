@@ -69,7 +69,7 @@ class CitroenEc3Panel extends HTMLElement {
   _csvCell(value) {
     let text = value == null ? "" : String(value);
     // Prevent spreadsheet formula execution for imported or externally edited values.
-    if (typeof value === "string" && /^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+    if (typeof value === "string" && ["=", "+", "@", "\t", "\r"].includes(text[0])) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
   _tripbookCsv() {
@@ -84,7 +84,7 @@ class CitroenEc3Panel extends HTMLElement {
     ];
     const rows = [columns.map(([label]) => this._csvCell(label)).join(";")];
     trips.forEach((trip) => rows.push(columns.map(([, key]) => this._csvCell(trip[key])).join(";")));
-    return "\\uFEFF" + rows.join("\\r\\n");
+    return String.fromCharCode(0xFEFF) + rows.join(String.fromCharCode(13, 10));
   }
   _downloadCsv() {
     const csv = this._tripbookCsv();
