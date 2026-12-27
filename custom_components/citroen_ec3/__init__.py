@@ -44,6 +44,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "charged_daily": entry.options.get("charged_energy_daily_entity", entry.data.get("charged_energy_daily_entity")),
             "charged_monthly": entry.options.get("charged_energy_monthly_entity", entry.data.get("charged_energy_monthly_entity")),
             "charged_yearly": entry.options.get("charged_energy_yearly_entity", entry.data.get("charged_energy_yearly_entity")),
+            "distance_since_charge": entry.options.get("distance_since_charge_entity", entry.data.get("distance_since_charge_entity")),
+            "pv_power": entry.options.get("pv_power_entity", entry.data.get("pv_power_entity")),
+            "house_power": entry.options.get("house_power_entity", entry.data.get("house_power_entity")),
+            "grid_power": entry.options.get("grid_power_entity", entry.data.get("grid_power_entity")),
+            "wallbox_power": entry.options.get("wallbox_power_entity", entry.data.get("wallbox_power_entity")),
+            "pv_energy_month": entry.options.get("pv_energy_month_entity", entry.data.get("pv_energy_month_entity")),
+            "grid_energy_month": entry.options.get("grid_energy_month_entity", entry.data.get("grid_energy_month_entity")),
+            "pv_energy_year": entry.options.get("pv_energy_year_entity", entry.data.get("pv_energy_year_entity")),
+            "grid_energy_year": entry.options.get("grid_energy_year_entity", entry.data.get("grid_energy_year_entity")),
         }
     }
     await panel_custom.async_register_panel(
