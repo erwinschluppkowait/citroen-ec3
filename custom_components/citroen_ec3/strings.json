@@ -12,7 +12,18 @@
           "charging_power_entity": "Ladeleistung",
           "charged_energy_daily_entity": "Heute geladene Energie",
           "charged_energy_monthly_entity": "Diesen Monat geladene Energie",
-          "charged_energy_yearly_entity": "Dieses Jahr geladene Energie"
+          "charged_energy_yearly_entity": "Dieses Jahr geladene Energie",
+          "temperature_entity": "Außentemperatur (optional)",
+          "location_entity": "Fahrzeugstandort (optional)",
+          "distance_since_charge_entity": "Kilometer seit letzter Ladung (optional)",
+          "pv_power_entity": "PV-Erzeugungsleistung (optional)",
+          "house_power_entity": "Hausverbrauch (optional)",
+          "grid_power_entity": "Netzeinspeisung (+) / Netzbezug (-) (optional)",
+          "wallbox_power_entity": "Wallbox-Ladeleistung (optional)",
+          "pv_energy_month_entity": "PV-Ladeenergie Monat (optional)",
+          "grid_energy_month_entity": "Netz-Ladeenergie Monat (optional)",
+          "pv_energy_year_entity": "PV-Ladeenergie Jahr (optional)",
+          "grid_energy_year_entity": "Netz-Ladeenergie Jahr (optional)"
         }
       }
     }
