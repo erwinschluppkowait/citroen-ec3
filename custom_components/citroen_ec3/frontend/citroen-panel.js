@@ -190,7 +190,24 @@ class CitroenEc3Panel extends HTMLElement {
       metric('Netz-Ladung dieses Jahr', gridYear, 'kWh', 2) +
       metric('Geschätzte Kosten dieses Jahr', pvYear * 0.1274 + gridYear * 0.2824, '€', 2) +
       metric('PV-Ersparnis dieses Jahr', pvYear * (0.2824 - 0.1274), '€', 2) +
+      '</section><h2 class="section-title">Gesamt geladene Energie</h2><section class="energy-grid">' +
+      card('Heute geladen', this._display('charged_daily','kWh',2)) +
+      card('Diesen Monat geladen', this._display('charged_monthly','kWh',2)) +
+      card('Dieses Jahr geladen', this._display('charged_yearly','kWh',2)) +
       '</section><p class="disclaimer">PV-/Netz-Aufteilung gemäß Dashboard-Annahme: Einspeisung positiv, Netzbezug negativ. Die Kosten sind Vergleichswerte mit 0,1274 €/kWh PV-Bewertung und 0,2824 €/kWh Netzstrom, keine Abrechnung.</p>';
+  }
+  _economyView() {
+    const state = this._tripbook();
+    const trips = state && Array.isArray(state.attributes.fahrten) ? state.attributes.fahrten : [];
+    const km = trips.reduce((sum, trip) => sum + (Number(trip.distance_km) || 0), 0);
+    const kwh = trips.reduce((sum, trip) => sum + (Number(trip.energy_kwh) || 0), 0);
+    const cost = kwh * 0.2824;
+    const petrol = km * 6 / 100 * 1.80;
+    const card = (label, value, unit) => '<article class="card"><div class="label">' + label + '</div><div class="value">' + this._number(value,2) + '<span class="unit">' + unit + '</span></div></article>';
+    return '<header class="hero"><div><h1>Wirtschaftlichkeit</h1><p class="subtitle">Kostenvergleich auf Basis des gespeicherten Fahrtenbuchs</p></div></header>' +
+      '<section class="grid">' + card('Erfasste Fahrten',trips.length,'') + card('Gesamtkilometer',km,'km') + card('Fahrenergie laut SOC',kwh,'kWh') + card('Rechnerische Stromkosten',cost,'€') +
+      card('Stromkosten je 100 km',km > 0 ? cost / km * 100 : 0,'€') + card('Beispiel Benzinkosten',petrol,'€') + card('Rechnerischer Unterschied',petrol - cost,'€') + '</section>' +
+      '<p class="disclaimer">Stromkosten werden mit 0,2824 €/kWh aus der geschätzten Fahrenergie berechnet. Der Benzinvergleich ist eine Beispielrechnung mit 6,0 l/100 km und 1,80 €/l. Ladeverluste und PV-Anteil sind nicht herausgerechnet.</p>';
   }
   _render() {
     if (!this._hass || !this._panel) return;
@@ -203,12 +220,12 @@ class CitroenEc3Panel extends HTMLElement {
         const filter = target && target.getAttribute && target.getAttribute("data-filter");
         if (action === "export-csv") { this._downloadCsv(); return; }
         if (filter === "7" || filter === "30" || filter === "56" || filter === "all") { this._tripFilter = filter; this._render(); return; }
-        if (view === "overview" || view === "trips" || view === "energy") { this._activeView = view; this._render(); }
+        if (view === "overview" || view === "trips" || view === "energy" || view === "economy") { this._activeView = view; this._render(); }
       });
     }
-    const content = this._activeView === "trips" ? this._tripbookView() : this._activeView === "energy" ? this._energyView() : this._overview();
+    const content = this._activeView === "trips" ? this._tripbookView() : this._activeView === "energy" ? this._energyView() : this._activeView === "economy" ? this._economyView() : this._overview();
     this.shadowRoot.innerHTML = '<style>' + STYLES + '</style><main class="page">' +
-      '<nav class="nav" aria-label="Citroën-Navigation"><button type="button" data-view="overview" ' + (this._activeView === "overview" ? 'aria-current="page"' : '') + '>Fahrzeug</button><button type="button" data-view="energy" ' + (this._activeView === "energy" ? 'aria-current="page"' : '') + '>Laden & PV</button><button type="button" data-view="trips" ' + (this._activeView === "trips" ? 'aria-current="page"' : '') + '>Fahrtenbuch</button></nav>' +
+      '<nav class="nav" aria-label="Citroën-Navigation"><button type="button" data-view="overview" ' + (this._activeView === "overview" ? 'aria-current="page"' : '') + '>Fahrzeug</button><button type="button" data-view="energy" ' + (this._activeView === "energy" ? 'aria-current="page"' : '') + '>Laden & PV</button><button type="button" data-view="economy" ' + (this._activeView === "economy" ? 'aria-current="page"' : '') + '>Kosten</button><button type="button" data-view="trips" ' + (this._activeView === "trips" ? 'aria-current="page"' : '') + '>Fahrtenbuch</button></nav>' +
       content + '</main>';
   }
 }
