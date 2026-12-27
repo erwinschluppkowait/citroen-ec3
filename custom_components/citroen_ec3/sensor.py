@@ -51,7 +51,7 @@ async def async_setup_entry(
 ) -> None:
     entities = []
     for key, name, suffix, device_class, unit, state_class in SENSOR_CONFIG:
-        source_entity = entry.data.get(key)
+        source_entity = entry.options.get(key, entry.data.get(key))
         if source_entity:
             entities.append(CitroenEC3Sensor(entry, source_entity, name, suffix, device_class, unit, state_class))
 
