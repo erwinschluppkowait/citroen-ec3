@@ -1,5 +1,5 @@
 """PV allocation and charging-cost analytics tests."""
-from custom_components.citroen_ec3.dashboard import DashboardAnalytics, PV_PRICE, GRID_PRICE
+import pytest\n\nfrom custom_components.citroen_ec3.dashboard import DashboardAnalytics, PV_PRICE, GRID_PRICE
 
 
 def test_pv_and_grid_allocation_uses_export_positive_convention(fake_hass, config_entry):
@@ -13,8 +13,8 @@ def test_pv_and_grid_allocation_uses_export_positive_convention(fake_hass, confi
     values = data.metrics()
     assert values["pv_share_power"] == 1000
     assert values["grid_share_power"] == 2000
-    assert values["pv_share_percent"] == 100 / 3
-    assert values["grid_share_percent"] == 200 / 3
+    assert values["pv_share_percent"] == pytest.approx(100 / 3)
+    assert values["grid_share_percent"] == pytest.approx(200 / 3)
 
 
 def test_pv_cost_and_savings_use_dashboard_prices(fake_hass, config_entry):
