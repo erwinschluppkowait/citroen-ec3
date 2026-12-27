@@ -143,7 +143,7 @@ class CitroenEC3TripManager:
         self.active_trip = active_trip if isinstance(active_trip, dict) else None
 
     async def async_start(self) -> None:
-        motor = self.entry.data.get("motor_entity")
+        motor = self.entry.options.get("motor_entity", self.entry.data.get("motor_entity"))
         if motor:
             self._listeners.append(async_track_state_change_event(self.hass, [motor], self._motor_changed))
             # Nach einem HA-Neustart eine gespeicherte Fahrt sauber fortsetzen.
@@ -179,8 +179,8 @@ class CitroenEC3TripManager:
             self._cancel_end = None
         if self.active_trip is not None:
             return
-        soc_id = self.entry.data.get("soc_entity")
-        odo_id = self.entry.data.get("odometer_entity")
+        soc_id = self.entry.options.get("soc_entity", self.entry.data.get("soc_entity"))
+        odo_id = self.entry.options.get("odometer_entity", self.entry.data.get("odometer_entity"))
         if not soc_id or not odo_id:
             return
         soc = _number(self.hass, soc_id)
@@ -213,8 +213,8 @@ class CitroenEC3TripManager:
         if self.active_trip is None:
             return
         # A delayed finish is cancelled automatically if the motor turns on again.
-        soc = _number(self.hass, self.entry.data["soc_entity"])
-        odo = _number(self.hass, self.entry.data["odometer_entity"])
+        soc_id = self.entry.options.get("soc_entity", self.entry.data.get("soc_entity"))\n        soc = _number(self.hass, soc_id)
+        odo_id = self.entry.options.get("odometer_entity", self.entry.data.get("odometer_entity"))\n        odo = _number(self.hass, odo_id)
         start = self.active_trip
         # Bei vorübergehend nicht verfügbaren Fahrzeugdaten nichts verwerfen.
         # Die aktive Fahrt bleibt gespeichert und kann später erneut abgeschlossen werden.
