@@ -1,5 +1,7 @@
 """PV allocation and charging-cost analytics tests."""
-import pytest\n\nfrom custom_components.citroen_ec3.dashboard import DashboardAnalytics, PV_PRICE, GRID_PRICE
+import pytest
+
+from custom_components.citroen_ec3.dashboard import DashboardAnalytics, PV_PRICE, GRID_PRICE
 
 
 def test_pv_and_grid_allocation_uses_export_positive_convention(fake_hass, config_entry):
