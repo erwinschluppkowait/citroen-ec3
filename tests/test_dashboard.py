@@ -7,8 +7,8 @@ def test_pv_and_grid_allocation_uses_export_positive_convention(fake_hass, confi
         "wallbox_power_entity": "sensor.wallbox",
         "grid_power_entity": "sensor.grid",
     })
-    fake_hass.states.set("sensor.wallbox", "3", {"unit_of_measurement": "kW"})
-    fake_hass.states.set("sensor.grid", "-2", {"unit_of_measurement": "kW"})
+    fake_hass.states.set("sensor.wallbox", "3000")
+    fake_hass.states.set("sensor.grid", "-2000")
     data = DashboardAnalytics(fake_hass, config_entry)
     values = data.metrics()
     assert values["pv_share_power"] == 1000
@@ -24,10 +24,10 @@ def test_pv_cost_and_savings_use_dashboard_prices(fake_hass, config_entry):
         "pv_energy_year_entity": "sensor.pv_year",
         "grid_energy_year_entity": "sensor.grid_year",
     })
-    fake_hass.states.set("sensor.pv_month", "10", {"unit_of_measurement": "kWh"})
-    fake_hass.states.set("sensor.grid_month", "20", {"unit_of_measurement": "kWh"})
-    fake_hass.states.set("sensor.pv_year", "100", {"unit_of_measurement": "kWh"})
-    fake_hass.states.set("sensor.grid_year", "200", {"unit_of_measurement": "kWh"})
+    fake_hass.states.set("sensor.pv_month", "10")
+    fake_hass.states.set("sensor.grid_month", "20")
+    fake_hass.states.set("sensor.pv_year", "100")
+    fake_hass.states.set("sensor.grid_year", "200")
     values = DashboardAnalytics(fake_hass, config_entry).metrics()
     assert values["pv_month_cost"] == 10 * PV_PRICE
     assert values["grid_month_cost"] == 20 * GRID_PRICE
