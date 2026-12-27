@@ -151,6 +151,47 @@ class CitroenEc3Panel extends HTMLElement {
       '<p class="disclaimer">Energie und Verbrauch sind Schätzwerte aus der SOC-Differenz und 44-kWh-Akkukapazität. Die Reichweite ist eine rechnerische Hochrechnung, keine Echtzeitprognose. Der CSV-Export enthält unabhängig vom Filter weiterhin alle Fahrten.</p>';
   }
 
+  _rawNumber(key) {
+    const state = this._entity(key);
+    if (!state || ["unknown","unavailable","none"].includes(state.state)) return null;
+    let value = Number(String(state.state).replace(",", "."));
+    if (!Number.isFinite(value)) return null;
+    if (state.attributes.unit_of_measurement === "kW") value *= 1000;
+    return value;
+  }
+  _energyView() {
+    const wall = Math.max(0, this._rawNumber("wallbox_power") || 0);
+    const grid = this._rawNumber("grid_power") || 0;
+    const pv = wall > 0 ? Math.min(wall, Math.max(0, wall + grid)) : 0;
+    const net = Math.max(0, wall - pv);
+    const pvMonth = this._rawNumber("pv_energy_month") || 0;
+    const gridMonth = this._rawNumber("grid_energy_month") || 0;
+    const pvYear = this._rawNumber("pv_energy_year") || 0;
+    const gridYear = this._rawNumber("grid_energy_year") || 0;
+    const card = (label, value) => '<article class="card"><div class="label">' + label + '</div><div class="value">' + value + '</div></article>';
+    const metric = (label, value, unit, digits = 1) => card(label, this._number(value,digits) + '<span class="unit">' + unit + '</span>');
+    return '<header class="hero"><div><h1>Laden & PV-Bilanz</h1><p class="subtitle">Live-Aufteilung und rechnerische Energiekosten</p></div></header>' +
+      '<h2 class="section-title">Aktuelle Leistungswerte</h2><section class="grid">' +
+      card('PV-Erzeugung', this._display('pv_power','W',0)) +
+      card('Hausverbrauch', this._display('house_power','W',0)) +
+      card('Wallbox ë-C3', this._display('wallbox_power','W',0)) +
+      card('Netzeinspeisung (+) / Netzbezug (−)', this._display('grid_power','W',0)) +
+      '</section><h2 class="section-title">Aufteilung der Fahrzeugladung</h2><section class="energy-grid">' +
+      metric('Geschätzter PV-Anteil', pv, 'W', 0) +
+      metric('Geschätzter Netzanteil', net, 'W', 0) +
+      metric('PV-Anteil', wall > 0 ? pv / wall * 100 : 0, '%', 1) +
+      metric('Netzanteil', wall > 0 ? net / wall * 100 : 0, '%', 1) +
+      '</section><h2 class="section-title">Ladekosten und PV-Ersparnis</h2><section class="energy-grid">' +
+      metric('PV-Ladung diesen Monat', pvMonth, 'kWh', 2) +
+      metric('Netz-Ladung diesen Monat', gridMonth, 'kWh', 2) +
+      metric('Geschätzte Kosten diesen Monat', pvMonth * 0.1274 + gridMonth * 0.2824, '€', 2) +
+      metric('PV-Ersparnis diesen Monat', pvMonth * (0.2824 - 0.1274), '€', 2) +
+      metric('PV-Ladung dieses Jahr', pvYear, 'kWh', 2) +
+      metric('Netz-Ladung dieses Jahr', gridYear, 'kWh', 2) +
+      metric('Geschätzte Kosten dieses Jahr', pvYear * 0.1274 + gridYear * 0.2824, '€', 2) +
+      metric('PV-Ersparnis dieses Jahr', pvYear * (0.2824 - 0.1274), '€', 2) +
+      '</section><p class="disclaimer">PV-/Netz-Aufteilung gemäß Dashboard-Annahme: Einspeisung positiv, Netzbezug negativ. Die Kosten sind Vergleichswerte mit 0,1274 €/kWh PV-Bewertung und 0,2824 €/kWh Netzstrom, keine Abrechnung.</p>';
+  }
   _render() {
     if (!this._hass || !this._panel) return;
     if (!this.shadowRoot) {
@@ -162,12 +203,12 @@ class CitroenEc3Panel extends HTMLElement {
         const filter = target && target.getAttribute && target.getAttribute("data-filter");
         if (action === "export-csv") { this._downloadCsv(); return; }
         if (filter === "7" || filter === "30" || filter === "56" || filter === "all") { this._tripFilter = filter; this._render(); return; }
-        if (view === "overview" || view === "trips") { this._activeView = view; this._render(); }
+        if (view === "overview" || view === "trips" || view === "energy") { this._activeView = view; this._render(); }
       });
     }
-    const content = this._activeView === "trips" ? this._tripbookView() : this._overview();
+    const content = this._activeView === "trips" ? this._tripbookView() : this._activeView === "energy" ? this._energyView() : this._overview();
     this.shadowRoot.innerHTML = '<style>' + STYLES + '</style><main class="page">' +
-      '<nav class="nav" aria-label="Citroën-Navigation"><button type="button" data-view="overview" ' + (this._activeView === "overview" ? 'aria-current="page"' : '') + '>Fahrzeug</button><button type="button" data-view="trips" ' + (this._activeView === "trips" ? 'aria-current="page"' : '') + '>Fahrtenbuch</button></nav>' +
+      '<nav class="nav" aria-label="Citroën-Navigation"><button type="button" data-view="overview" ' + (this._activeView === "overview" ? 'aria-current="page"' : '') + '>Fahrzeug</button><button type="button" data-view="energy" ' + (this._activeView === "energy" ? 'aria-current="page"' : '') + '>Laden & PV</button><button type="button" data-view="trips" ' + (this._activeView === "trips" ? 'aria-current="page"' : '') + '>Fahrtenbuch</button></nav>' +
       content + '</main>';
   }
 }
