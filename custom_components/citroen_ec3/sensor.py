@@ -291,6 +291,16 @@ TRIP_STATISTICS = {
     "energy": ("Geschätzte Energie (gespeicherte Fahrten)", "mdi:lightning-bolt", UnitOfEnergy.KILO_WATT_HOUR),
     "average": ("Durchschnittsverbrauch (gespeicherte Fahrten)", "mdi:chart-line", "kWh/100 km"),
     "last_distance": ("Strecke letzte Fahrt", "mdi:map-marker-check", UnitOfLength.KILOMETERS),
+    "count": ("Anzahl gespeicherter Fahrten", "mdi:counter", None),
+    "total_cost": ("Rechnerische Fahrkosten gesamt", "mdi:currency-eur", "EUR"),
+    "cost_per_100": ("Rechnerische Kosten je 100 km", "mdi:currency-eur", "EUR/100 km"),
+    "last10_average": ("Durchschnitt letzte 10 Fahrten", "mdi:chart-line", "kWh/100 km"),
+    "min_consumption": ("Niedrigster Fahrtverbrauch", "mdi:trending-down", "kWh/100 km"),
+    "max_consumption": ("Höchster Fahrtverbrauch", "mdi:trending-up", "kWh/100 km"),
+    "range_80": ("Reichweite bei 80 Prozent", "mdi:map-marker-distance", UnitOfLength.KILOMETERS),
+    "range_100": ("Reichweite bei 100 Prozent", "mdi:map-marker-distance", UnitOfLength.KILOMETERS),
+    "range_current": ("Reichweite aktueller SOC", "mdi:map-marker-distance", UnitOfLength.KILOMETERS),
+    "range_winter": ("Winterreichweite aktueller SOC", "mdi:snowflake", UnitOfLength.KILOMETERS),
 }
 
 
@@ -322,9 +332,42 @@ class CitroenEC3TripStatisticSensor(SensorEntity):
             return round(sum(float(t.get("energy_kwh", 0) or 0) for t in trips), 2)
         if self.metric == "last_distance":
             return round(float(trips[-1].get("distance_km", 0) or 0), 1) if trips else 0
+        if self.metric == "count":
+            return len(trips)
         distance = sum(float(t.get("distance_km", 0) or 0) for t in trips)
         energy = sum(float(t.get("energy_kwh", 0) or 0) for t in trips)
-        return round(energy / distance * 100, 2) if distance > 0 else 0
+        average = energy / distance * 100 if distance > 0 else 0
+        if self.metric == "total_cost":
+            return round(energy * 0.2824, 2)
+        if self.metric == "cost_per_100":
+            return round(average * 0.2824, 2)
+        if self.metric == "last10_average":
+            recent = trips[-10:]
+            recent_km = sum(float(t.get("distance_km", 0) or 0) for t in recent)
+            recent_kwh = sum(float(t.get("energy_kwh", 0) or 0) for t in recent)
+            return round(recent_kwh / recent_km * 100, 2) if recent_km > 0 else 0
+        rates = [
+            float(t.get("energy_kwh", 0) or 0) / float(t.get("distance_km", 0) or 0) * 100
+            for t in trips if float(t.get("distance_km", 0) or 0) > 0
+        ]
+        if self.metric == "min_consumption":
+            return round(min(rates), 2) if rates else 0
+        if self.metric == "max_consumption":
+            return round(max(rates), 2) if rates else 0
+        if self.metric in ("range_80", "range_100", "range_current", "range_winter"):
+            if average <= 0:
+                return 0
+            soc = 100.0
+            if self.metric in ("range_current", "range_winter"):
+                soc_entity = self.manager.entry.options.get("soc_entity", self.manager.entry.data.get("soc_entity"))
+                soc = _number(self.manager.hass, soc_entity) if soc_entity else None
+                if soc is None:
+                    return 0
+            if self.metric == "range_80":
+                soc = 80.0
+            factor = 1.2 if self.metric == "range_winter" else 1.0
+            return round(BATTERY_CAPACITY_KWH * soc / 100 / (average * factor) * 100, 0)
+        return round(average, 2)
 
 
 class CitroenEC3TripbookSensor(SensorEntity):
