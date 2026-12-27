@@ -8,7 +8,7 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 2. Menü oben rechts → Benutzerdefinierte Repositories.
 3. Repository-URL `https://github.com/erwinschluppkowait/citroen-ec3` eintragen.
 4. Kategorie **Integration** auswählen und hinzufügen.
-5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.5.0-beta.1` auswählen (sobald ein passendes Release veröffentlicht ist).
+5. In HACS **Vorabversionen einschließen** aktivieren und die Vorabversion `0.5.0-beta.1` auswählen, sobald GitHub Actions die Veröffentlichung abgeschlossen hat.
 6. Home Assistant neu starten.
 
 ## Manuelle Installation
@@ -20,7 +20,7 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 
 Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht neu anlegen, damit der gespeicherte Fahrtenbuch-Verlauf erhalten bleibt.
 
-## Version 0.5.0-beta.1 – Complete Integration (Entwicklungsstand)
+## Version 0.5.0-beta.1 – HACS-Beta
 
 Der bisherige Stand 0.4.1-beta.4 enthielt eine grafische Fahrzeugübersicht für den hellblauen Citroën ë-C3 mit Reichweite, Außentemperatur, Akkuladestand, Kilometerstand, Ladeleistung, fest hinterlegter 44-kWh-Akkukapazität und optionalem Fahrzeugstandort.
 
@@ -94,3 +94,12 @@ Die neuen Quell-Entitäten sind optional und können nachträglich in den Integr
 ### Neue Oberfläche in 0.5.0-beta.1
 
 Die Seitenleiste besitzt zusätzlich zur Fahrzeugübersicht und zum Fahrtenbuch die Ansicht **Laden & PV**. Sie zeigt die zugeordneten Live-Leistungswerte, die geschätzte PV-/Netz-Aufteilung der Wallbox-Ladung sowie die rechnerischen Monats- und Jahreskosten und die PV-Ersparnis.
+
+
+### Veröffentlichung und Installationshinweis
+
+Die Vorabversion wird aus dem geprüften Entwicklungszweig veröffentlicht. GitHub Actions führt vor der Veröffentlichung sowohl die Python-Tests als auch die JavaScript-Syntax- und Paneltests aus. Nur wenn beide Testjobs erfolgreich sind, wird das GitHub-Prerelease `v0.5.0-beta.1` erstellt. HACS kann dieses Prerelease beziehen, wenn Vorabversionen eingeschlossen sind.
+
+Die Beta enthält Fahrzeugübersicht, Fahrtenbuch mit dauerhaft gespeicherter Historie und CSV-Export, Verbrauchs-/Temperaturauswertung, Laden-&-PV-Ansicht sowie eine Kostenvergleichsansicht. PV-Aufteilung und Fahrverbrauch sind Näherungswerte gemäß den im Dashboard dokumentierten Annahmen. Es gibt derzeit keine separate interne Ladezähler-Erfassung; Tages-, Monats- und Jahres-Ladeenergie werden aus den zugeordneten Home-Assistant-Sensoren übernommen.
+
+Vor Installation bitte ein vollständiges Home-Assistant-Backup erstellen. Die bestehende Integration nicht vorher löschen: Die Fahrtenhistorie liegt im Home-Assistant-Store und wird bei einem normalen Update über denselben Integrations-Eintrag weiterverwendet. Die Beta ist noch nicht durch einen Praxistest auf dem produktiven Home Assistant des Entwicklers verifiziert.
