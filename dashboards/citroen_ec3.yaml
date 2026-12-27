@@ -5,6 +5,11 @@ views:
     icon: mdi:car-electric
     type: masonry
     cards:
+      - type: picture
+        image: /local/citroen-ec3-vehicle.webp
+        alt_text: Originalbild des hellblauen Citroën ë-C3
+        tap_action:
+          action: none
       - type: markdown
         title: "Citroën ë-C3 · Fahrzeug-Cockpit"
         content: |
