@@ -13,7 +13,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    source = entry.data.get("motor_entity")
+    source = entry.options.get("motor_entity", entry.data.get("motor_entity"))
     if source:
         async_add_entities([CitroenEC3MotorSensor(entry, source)])
 
