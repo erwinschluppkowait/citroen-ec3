@@ -18,6 +18,15 @@ ENTITY_FIELDS = {
     "charged_energy_daily_entity": ("Heute geladene Energie (optional)", "sensor", False),
     "charged_energy_monthly_entity": ("Diesen Monat geladene Energie (optional)", "sensor", False),
     "charged_energy_yearly_entity": ("Dieses Jahr geladene Energie (optional)", "sensor", False),
+    "distance_since_charge_entity": ("Kilometer seit letzter Ladung (optional)", "sensor", False),
+    "pv_power_entity": ("PV-Erzeugungsleistung (optional)", "sensor", False),
+    "house_power_entity": ("Hausverbrauch (optional)", "sensor", False),
+    "grid_power_entity": ("Netzeinspeisung (+) / Netzbezug (-) (optional)", "sensor", False),
+    "wallbox_power_entity": ("Wallbox-Ladeleistung (optional)", "sensor", False),
+    "pv_energy_month_entity": ("PV-Ladeenergie Monat (optional)", "sensor", False),
+    "grid_energy_month_entity": ("Netz-Ladeenergie Monat (optional)", "sensor", False),
+    "pv_energy_year_entity": ("PV-Ladeenergie Jahr (optional)", "sensor", False),
+    "grid_energy_year_entity": ("Netz-Ladeenergie Jahr (optional)", "sensor", False),
 }
 
 
