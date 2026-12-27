@@ -8,7 +8,7 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 2. Menü oben rechts → Benutzerdefinierte Repositories.
 3. Repository-URL `https://github.com/erwinschluppkowait/citroen-ec3` eintragen.
 4. Kategorie **Integration** auswählen und hinzufügen.
-5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.4.1-beta.4` auswählen.
+5. Für die Beta in HACS **Vorabversionen einschließen** aktivieren und `0.5.0-beta.1` auswählen (sobald ein passendes Release veröffentlicht ist).
 6. Home Assistant neu starten.
 
 ## Manuelle Installation
@@ -22,7 +22,7 @@ Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht n
 
 ## Version 0.5.0-beta.1 – Complete Integration (Entwicklungsstand)
 
-Diese Beta enthält eine grafische Fahrzeugübersicht für den hellblauen Citroën ë-C3 mit Reichweite, Außentemperatur, Akkuladestand, Kilometerstand, Ladeleistung, fest hinterlegter 44-kWh-Akkukapazität und optionalem Fahrzeugstandort.
+Der bisherige Stand 0.4.1-beta.4 enthielt eine grafische Fahrzeugübersicht für den hellblauen Citroën ë-C3 mit Reichweite, Außentemperatur, Akkuladestand, Kilometerstand, Ladeleistung, fest hinterlegter 44-kWh-Akkukapazität und optionalem Fahrzeugstandort.
 
 - Eigener Menüpunkt „Citroën ë-C3“ in der Home-Assistant-Seitenleiste.
 - Navigation zwischen Fahrzeugübersicht und Fahrtenbuch.
@@ -89,3 +89,8 @@ Der Entwicklungszweig `develop/0.5.0-complete-integration` erweitert die bisheri
 Die PV-Aufteilung verwendet die Dashboard-Annahme, dass Netzeinspeisung positiv und Netzbezug negativ ist. Der geschätzte PV-Anteil wird auf die aktuelle Wallbox-Leistung begrenzt. Kosten und Ersparnis verwenden zunächst die bisherigen Dashboard-Ansätze von 0,1274 €/kWh für PV-Strom und 0,2824 €/kWh für Netzstrom.
 
 Die neuen Quell-Entitäten sind optional und können nachträglich in den Integrationseinstellungen zugeordnet werden. Die bisherigen Fahrzeug- und Fahrtenbuchquellen bleiben bestehen. Diese Version ist eine Beta und noch keine als vollständig verifiziert freigegebene 0.5.0.
+
+
+### Neue Oberfläche in 0.5.0-beta.1
+
+Die Seitenleiste besitzt zusätzlich zur Fahrzeugübersicht und zum Fahrtenbuch die Ansicht **Laden & PV**. Sie zeigt die zugeordneten Live-Leistungswerte, die geschätzte PV-/Netz-Aufteilung der Wallbox-Ladung sowie die rechnerischen Monats- und Jahreskosten und die PV-Ersparnis.
