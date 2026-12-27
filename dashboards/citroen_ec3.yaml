@@ -5,78 +5,163 @@ views:
     icon: mdi:car-electric
     type: masonry
     cards:
-      - type: picture
-        image: /local/citroen-ec3-vehicle.webp
-        alt_text: Originalbild des hellblauen Citroën ë-C3
-        tap_action:
-          action: none
-      - type: markdown
-        title: "Citroën ë-C3 · Fahrzeug-Cockpit"
-        content: |
-          # Dein ë-C3
-          **Fahrzeugübersicht · Live-Daten aus Stellantis**
-          {% set soc = states('sensor.auto_ec3_batterie') | float(0) %}
-          {% set kwh = 44 * soc / 100 %}
-          **{{ soc | round(0) }} % Akku** · ca. **{{ kwh | round(1) }} kWh von 44 kWh**
-          <small>Die Energie im Akku ist rechnerisch aus dem SOC geschätzt. Die nutzbare Kapazität wird vereinfachend mit 44 kWh angesetzt.</small>
-      - type: gauge
-        entity: sensor.auto_ec3_batterie
-        name: Akkustand
-        min: 0
-        max: 100
-        needle: true
-        severity:
-          green: 50
-          yellow: 20
-          red: 0
+      # Hero-Bereich: Fahrzeugbild, Akkuanzeige und Fahrzeugdaten
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: picture
+            image: /local/citroen-ec3-vehicle.webp
+            alt_text: Hellblauer Citroën ë-C3
+            tap_action:
+              action: none
+          - type: gauge
+            entity: sensor.auto_ec3_batterie
+            name: Akkustand
+            min: 0
+            max: 100
+            needle: true
+            severity:
+              green: 50
+              yellow: 20
+              red: 0
+          - type: markdown
+            title: Fahrzeugdaten
+            content: |
+              {% set soc = states('sensor.auto_ec3_batterie') | float(0) %}
+              {% set kwh = 44 * soc / 100 %}
+              {% set reichweite = states('sensor.auto_ec3_reichweite') %}
+              {% set km = states('sensor.auto_ec3_kilometer') %}
+              ## {{ reichweite }} km
+              **Reichweite**
+              ---
+              ## {{ km }} km
+              **Kilometerstand**
+              ---
+              ## 44,0 kWh
+              **Akkukapazität**
+              ---
+              **{{ kwh | round(1) }} kWh** aktuell rechnerisch im Akku
+              <small>Aus SOC und fest angesetzten 44 kWh berechnet.</small>
+
+      # Kompakte Statusleiste unter dem Fahrzeug
+      - type: grid
+        columns: 6
+        square: false
+        cards:
+          - type: tile
+            entity: binary_sensor.auto_ec3_motor
+            name: Fahrzeug
+            icon: mdi:car
+          - type: tile
+            entity: sensor.ec_3_leistung
+            name: Laden
+            icon: mdi:ev-station
+          - type: tile
+            entity: sensor.ec3_ladeleistung_gefiltert
+            name: Ladeleistung
+            icon: mdi:flash
+          - type: tile
+            entity: input_number.ec3_verbrauch_100km
+            name: Verbrauch Ø
+            icon: mdi:chart-line
+          - type: tile
+            entity: sensor.auto_ec3_temperatur
+            name: Außentemperatur
+            icon: mdi:thermometer
+          - type: tile
+            entity: sensor.auto_ec3_batterie
+            name: Akku
+            icon: mdi:battery
+
+      # Drei breite Statistikbereiche wie im Designvorbild
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: markdown
+            title: "⚡ Geladene Energie"
+            content: |
+              {% set d = states('sensor.ec3_kw_h_geladen_energy_daily') | float(0) %}
+              {% set m = states('sensor.ec3_kw_h_geladen_energy_monthly') | float(0) %}
+              {% set y = states('sensor.ec3_kw_h_geladen_energy_yearly') | float(0) %}
+              {% set maxv = [d, m, y, 1] | max %}
+              | Zeitraum | Geladen |
+              |---|---:|
+              | Heute | **{{ d | round(1) }} kWh** |
+              | Monat | **{{ m | round(1) }} kWh** |
+              | Jahr | **{{ y | round(1) }} kWh** |
+              **Heute**  
+              <ha-alert alert-type="info"> {{ (d / maxv * 100) | round(0) }} % des größten angezeigten Zeitraums</ha-alert>
+              **Monat**  
+              <ha-alert alert-type="info"> {{ (m / maxv * 100) | round(0) }} % des größten angezeigten Zeitraums</ha-alert>
+              **Jahr**  
+              <ha-alert alert-type="info"> {{ (y / maxv * 100) | round(0) }} % des größten angezeigten Zeitraums</ha-alert>
+              <small>Gesamtzähler: {{ states('sensor.auto_ec_3_energie_gesamt_geladen') }} kWh</small>
+          - type: markdown
+            title: "☀️ Ladeanteil & Kosten"
+            content: |
+              {% set pv = states('sensor.ec3_pv_ladung_monat') | float(0) %}
+              {% set netz = states('sensor.ec3_netz_ladung_monat') | float(0) %}
+              {% set ges = pv + netz %}
+              {% set pvp = pv / ges * 100 if ges > 0 else 0 %}
+              {% set np = netz / ges * 100 if ges > 0 else 0 %}
+              {% set kostenpv = pv * 0.1274 %}
+              {% set kostennetz = netz * 0.2824 %}
+              {% set kosten = kostenpv + kostennetz %}
+              **{{ ges | round(1) }} kWh** im Monat
+              | Quelle | Menge | Anteil |
+              |---|---:|---:|
+              | 🟢 PV | {{ pv | round(1) }} kWh | {{ pvp | round(0) }} % |
+              | 🔵 Netz | {{ netz | round(1) }} kWh | {{ np | round(0) }} % |
+              | **Kosten PV** | **{{ kostenpv | round(2) }} €** | |
+              | **Kosten Netz** | **{{ kostennetz | round(2) }} €** | |
+              **Gesamtkosten: {{ kosten | round(2) }} €**
+              <small>PV 0,1274 €/kWh · Netz 0,2824 €/kWh.</small>
+          - type: markdown
+            title: "📊 Verbrauch & Fahrleistung"
+            content: |
+              {% set rows = state_attr('sensor.ec3_fahrtenbuch_csv', 'rows') or [] %}
+              {% set ns = namespace(km=0.0, kwh=0.0, lastkm=0.0, lastkwh=0.0) %}
+              {% for f in rows %}
+                {% set ns.km = ns.km + (f['Strecke-km'] | float(0)) %}
+                {% set ns.kwh = ns.kwh + (f['Verbrauch-kWh'] | float(0)) %}
+              {% endfor %}
+              {% for f in rows | reverse %}
+                {% if loop.index <= 10 %}
+                  {% set ns.lastkm = ns.lastkm + (f['Strecke-km'] | float(0)) %}
+                  {% set ns.lastkwh = ns.lastkwh + (f['Verbrauch-kWh'] | float(0)) %}
+                {% endif %}
+              {% endfor %}
+              | Kennzahl | Wert |
+              |---|---:|
+              | Fahrten erfasst | **{{ rows | length }}** |
+              | Strecke gesamt | **{{ ns.km | round(1) }} km** |
+              | Energie geschätzt | **{{ ns.kwh | round(1) }} kWh** |
+              | Verbrauch Ø gesamt | **{{ (ns.kwh / ns.km * 100) | round(1) if ns.km > 0 else 0 }} kWh/100 km** |
+              | Verbrauch letzte 10 | **{{ (ns.lastkwh / ns.lastkm * 100) | round(1) if ns.lastkm > 0 else 0 }} kWh/100 km** |
+              <small>Fahrverbrauch aus SOC-Differenzen geschätzt, nicht direkt gemessen.</small>
+
       - type: grid
         columns: 2
         square: false
         cards:
-          - type: tile
-            entity: sensor.auto_ec3_reichweite
-            name: Reichweite
-            icon: mdi:map-marker-distance
-          - type: tile
-            entity: sensor.auto_ec3_kilometer
-            name: Kilometerstand
-            icon: mdi:counter
-          - type: tile
-            entity: binary_sensor.auto_ec3_motor
-            name: Fahrzeugstatus
-            icon: mdi:car
-          - type: tile
-            entity: device_tracker.auto_ec3_fahrzeug
-            name: Fahrzeugposition
-            icon: mdi:map-marker
-      - type: entities
-        title: Fahrzeugdaten
-        show_header_toggle: false
-        entities:
-          - entity: sensor.auto_ec3_batterie
-            name: Akkuladestand
-          - entity: sensor.auto_ec3_reichweite
-            name: Restreichweite
-          - entity: sensor.auto_ec3_kilometer
-            name: Kilometerstand
-          - entity: binary_sensor.auto_ec3_motor
-            name: Motorstatus
-      - type: history-graph
-        title: Akkustand · letzte 24 Stunden
-        hours_to_show: 24
-        entities:
-          - entity: sensor.auto_ec3_batterie
-            name: SOC
-      - type: markdown
-        title: Datenaktualität
-        content: |
-          {% set soc = states.sensor.auto_ec3_batterie %}
-          {% set km = states.sensor.auto_ec3_kilometer %}
-          **Akku zuletzt geändert:** {{ as_timestamp(soc.last_changed) | timestamp_custom('%d.%m.%Y %H:%M', true) if soc else 'Keine Daten' }}
+          - type: history-graph
+            title: Akkustand · letzte 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: sensor.auto_ec3_batterie
+                name: SOC
+          - type: markdown
+            title: Datenaktualität
+            content: |
+              {% set soc = states.sensor.auto_ec3_batterie %}
+              {% set km = states.sensor.auto_ec3_kilometer %}
+              **Akku zuletzt geändert:** {{ as_timestamp(soc.last_changed) | timestamp_custom('%d.%m.%Y %H:%M', true) if soc else 'Keine Daten' }}
 
-          **Kilometerstand zuletzt geändert:** {{ as_timestamp(km.last_changed) | timestamp_custom('%d.%m.%Y %H:%M', true) if km else 'Keine Daten' }}
+              **Kilometerstand zuletzt geändert:** {{ as_timestamp(km.last_changed) | timestamp_custom('%d.%m.%Y %H:%M', true) if km else 'Keine Daten' }}
 
-          <small>Die Zeit zeigt die letzte Wertänderung in Home Assistant, nicht zwingend den Zeitpunkt einer Serverabfrage.</small>
+              <small>Letzte Wertänderung in Home Assistant, nicht zwingend der Zeitpunkt einer Serverabfrage.</small>
 
   - title: Laden
     path: laden
