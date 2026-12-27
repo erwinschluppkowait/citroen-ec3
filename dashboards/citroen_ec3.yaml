@@ -4,10 +4,6 @@ views:
     path: fahrzeug
     icon: mdi:car-electric
     cards:
-      - type: picture
-        image: /local/citroen_ec3/citroen-ec3-vehicle.webp
-        tap_action:
-          action: none
       - type: gauge
         entity: sensor.auto_ec3_batterie
         name: Akkuladestand
