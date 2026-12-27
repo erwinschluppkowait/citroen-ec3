@@ -213,8 +213,10 @@ class CitroenEC3TripManager:
         if self.active_trip is None:
             return
         # A delayed finish is cancelled automatically if the motor turns on again.
-        soc_id = self.entry.options.get("soc_entity", self.entry.data.get("soc_entity"))\n        soc = _number(self.hass, soc_id)
-        odo_id = self.entry.options.get("odometer_entity", self.entry.data.get("odometer_entity"))\n        odo = _number(self.hass, odo_id)
+        soc_id = self.entry.options.get("soc_entity", self.entry.data.get("soc_entity"))
+        soc = _number(self.hass, soc_id)
+        odo_id = self.entry.options.get("odometer_entity", self.entry.data.get("odometer_entity"))
+        odo = _number(self.hass, odo_id)
         start = self.active_trip
         # Bei vorübergehend nicht verfügbaren Fahrzeugdaten nichts verwerfen.
         # Die aktive Fahrt bleibt gespeichert und kann später erneut abgeschlossen werden.
