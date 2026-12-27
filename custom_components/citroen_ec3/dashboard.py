@@ -121,15 +121,13 @@ async def async_setup_dashboard_sensors(
         ("grid_power", "Netzeinspeisung / Netzbezug", "W", "mdi:transmission-tower"),
         ("distance_since_charge", "Kilometer seit letzter Ladung", "km", "mdi:map-marker-distance"),
     ]
-    async_add_entities([AnalyticsSensor(entry, data, *spec) for spec in specs])
+    entities = [AnalyticsSensor(entry, data, *spec) for spec in specs]
+    async_add_entities(entities)
     watched = [entity for entity in data.entities.values() if entity]
     if watched:
         @callback
         def changed(_event):
             for entity in entities:
                 entity.async_write_ha_state()
-        entities = [AnalyticsSensor(entry, data, *spec) for spec in specs]
-        # Entity instances already added above are retained for listener updates.
-        # Build a unique-id lookup from the platform's entity registry is unnecessary;
-        # the list below is the same objects passed to async_add_entities.
+        data.listeners.append(async_track_state_change_event(hass, watched, changed))
     return data
