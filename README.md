@@ -20,7 +20,7 @@ Home-Assistant-Custom-Integration für den Citroën ë-C3 mit Fahrzeugstatus, La
 
 Die Integration nicht löschen und den bestehenden Konfigurationseintrag nicht neu anlegen, damit der gespeicherte Fahrtenbuch-Verlauf erhalten bleibt.
 
-## Version 0.4.1-beta.4 – Vorabversion
+## Version 0.5.0-beta.1 – Complete Integration (Entwicklungsstand)
 
 Diese Beta enthält eine grafische Fahrzeugübersicht für den hellblauen Citroën ë-C3 mit Reichweite, Außentemperatur, Akkuladestand, Kilometerstand, Ladeleistung, fest hinterlegter 44-kWh-Akkukapazität und optionalem Fahrzeugstandort.
 
@@ -62,3 +62,30 @@ Die Fahrtenbuchansicht bietet Zeitfilter für 7 Tage, 30 Tage, 8 Wochen oder die
 Abgeschlossene Fahrten lassen sich aufklappen und zeigen Strecke, geschätzte Energie, Verbrauch, SOC-Veränderung, Dauer, Kilometerstände und – falls verfügbar – die Außentemperatur. Bei neuen Fahrten werden Temperaturwerte zu Beginn und Ende erfasst; der Mittelwert wird für den Temperaturvergleich in vier Temperaturbereichen verwendet. Fehlende Temperaturwerte bleiben leer und werden nicht als 0 °C interpretiert.
 
 Der CSV-Export enthält weiterhin immer die vollständige Fahrtenhistorie, unabhängig vom ausgewählten Zeitfilter, und umfasst zusätzlich Start-, End- und Durchschnittstemperatur. Bestehende Fahrten und das bisherige Speicherformat bleiben erhalten.
+
+
+## Version 0.5.0-beta.1 – Dashboard-Erweiterung
+
+Der Entwicklungszweig `develop/0.5.0-complete-integration` erweitert die bisherige Fahrzeug- und Fahrtenbuchintegration um zusätzliche Dashboard-Datenpunkte.
+
+### Neue optionale Quellen in der Einrichtung
+
+- PV-Erzeugungsleistung
+- Hausverbrauch
+- Netzeinspeisung / Netzbezug (positiv = Einspeisung, negativ = Bezug)
+- Wallbox-Ladeleistung
+- PV- und Netz-Ladeenergie für Monat und Jahr
+- Kilometer seit der letzten Ladung
+
+### Neue berechnete Entitäten
+
+- Geschätzte PV-Ladeleistung und Netz-Ladeleistung
+- PV- und Netz-Ladeanteil in Prozent
+- Rechnerische PV- und Netz-Ladekosten für Monat und Jahr
+- Rechnerische PV-Ersparnis für Monat und Jahr
+- Originale PV-, Haus-, Netz- und Wallbox-Leistungswerte
+- Kilometer seit letzter Ladung
+
+Die PV-Aufteilung verwendet die Dashboard-Annahme, dass Netzeinspeisung positiv und Netzbezug negativ ist. Der geschätzte PV-Anteil wird auf die aktuelle Wallbox-Leistung begrenzt. Kosten und Ersparnis verwenden zunächst die bisherigen Dashboard-Ansätze von 0,1274 €/kWh für PV-Strom und 0,2824 €/kWh für Netzstrom.
+
+Die neuen Quell-Entitäten sind optional und können nachträglich in den Integrationseinstellungen zugeordnet werden. Die bisherigen Fahrzeug- und Fahrtenbuchquellen bleiben bestehen. Diese Version ist eine Beta und noch keine als vollständig verifiziert freigegebene 0.5.0.
