@@ -14,6 +14,7 @@ from homeassistant.helpers.event import async_track_state_change_event, async_ca
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+from .dashboard import async_setup_dashboard_sensors
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,6 +61,8 @@ async def async_setup_entry(
     entities.append(CitroenEC3TripbookSensor(entry, trip_manager))
     entities.extend(CitroenEC3TripStatisticSensor(entry, trip_manager, metric) for metric in TRIP_STATISTICS)
     async_add_entities(entities)
+    analytics = await async_setup_dashboard_sensors(hass, entry, async_add_entities)
+    trip_manager._listeners.extend(analytics.listeners)
     await trip_manager.async_start()
 
 
