@@ -49,7 +49,10 @@ class DashboardAnalytics:
         self.hass = hass
         self.entry = entry
         options = getattr(entry, "options", {})
-        self.entities = {key: options.get(key, entry.data.get(key)) for key in SOURCE_KEYS}
+        self.entities = {
+            internal_key: options.get(option_key, entry.data.get(option_key))
+            for option_key, internal_key in SOURCE_KEYS.items()
+        }
         self.listeners = []
 
     def number(self, key: str) -> float | None:
