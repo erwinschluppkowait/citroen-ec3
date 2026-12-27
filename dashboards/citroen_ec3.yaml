@@ -1,12 +1,22 @@
-title: Citroën ë-C3
+title: Citroën ë-C3 Cockpit
 views:
-  - title: Fahrzeug
-    path: fahrzeug
+  - title: Cockpit
+    path: cockpit
     icon: mdi:car-electric
+    type: masonry
     cards:
+      - type: markdown
+        title: "Citroën ë-C3 · Fahrzeug-Cockpit"
+        content: |
+          # Dein ë-C3
+          **Fahrzeugübersicht · Live-Daten aus Stellantis**
+          {% set soc = states('sensor.auto_ec3_batterie') | float(0) %}
+          {% set kwh = 44 * soc / 100 %}
+          **{{ soc | round(0) }} % Akku** · ca. **{{ kwh | round(1) }} kWh von 44 kWh**
+          <small>Die Energie im Akku ist rechnerisch aus dem SOC geschätzt. Die nutzbare Kapazität wird vereinfachend mit 44 kWh angesetzt.</small>
       - type: gauge
         entity: sensor.auto_ec3_batterie
-        name: Akkuladestand
+        name: Akkustand
         min: 0
         max: 100
         needle: true
@@ -14,39 +24,67 @@ views:
           green: 50
           yellow: 20
           red: 0
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: tile
+            entity: sensor.auto_ec3_reichweite
+            name: Reichweite
+            icon: mdi:map-marker-distance
+          - type: tile
+            entity: sensor.auto_ec3_kilometer
+            name: Kilometerstand
+            icon: mdi:counter
+          - type: tile
+            entity: binary_sensor.auto_ec3_motor
+            name: Fahrzeugstatus
+            icon: mdi:car
+          - type: tile
+            entity: device_tracker.auto_ec3_fahrzeug
+            name: Fahrzeugposition
+            icon: mdi:map-marker
       - type: entities
         title: Fahrzeugdaten
         show_header_toggle: false
         entities:
+          - entity: sensor.auto_ec3_batterie
+            name: Akkuladestand
           - entity: sensor.auto_ec3_reichweite
-            name: Reichweite
+            name: Restreichweite
           - entity: sensor.auto_ec3_kilometer
             name: Kilometerstand
           - entity: binary_sensor.auto_ec3_motor
-            name: Fahrzeugstatus
-          - entity: device_tracker.auto_ec3_fahrzeug
-            name: Fahrzeugposition
+            name: Motorstatus
+      - type: history-graph
+        title: Akkustand · letzte 24 Stunden
+        hours_to_show: 24
+        entities:
+          - entity: sensor.auto_ec3_batterie
+            name: SOC
       - type: markdown
+        title: Datenaktualität
         content: |
-          **Akkukapazität:** 44 kWh
-          
-          Verbrauchswerte auf Basis der gerundeten Stellantis-SOC-Prozente
-          sind Schätzungen und keine geeichte Energiemessung.
+          {% set soc = states.sensor.auto_ec3_batterie %}
+          {% set km = states.sensor.auto_ec3_kilometer %}
+          **Akku zuletzt geändert:** {{ as_timestamp(soc.last_changed) | timestamp_custom('%d.%m.%Y %H:%M', true) if soc else 'Keine Daten' }}
+
+          **Kilometerstand zuletzt geändert:** {{ as_timestamp(km.last_changed) | timestamp_custom('%d.%m.%Y %H:%M', true) if km else 'Keine Daten' }}
+
+          <small>Die Zeit zeigt die letzte Wertänderung in Home Assistant, nicht zwingend den Zeitpunkt einer Serverabfrage.</small>
 
   - title: Laden
     path: laden
     icon: mdi:ev-station
+    type: masonry
     cards:
-      - type: entities
-        title: Aktueller Ladevorgang
-        show_header_toggle: false
-        entities:
-          - entity: sensor.ec_3_leistung
-            name: Ladeleistung
-          - entity: sensor.auto_ec3_batterie
-            name: Akkuladestand
-          - entity: sensor.auto_ec3_reichweite
-            name: Reichweite
+      - type: markdown
+        title: Ladeübersicht
+        content: |
+          {% set p = states('sensor.ec_3_leistung') | float(0) %}
+          ## {% if p > 3 %} Fahrzeug lädt {% else %} Kein aktiver Ladevorgang {% endif %}
+          **Aktuelle Ladeleistung: {{ p | round(2) }} W**
+          <small>Werte unter 3 W werden in der Ladeauswertung als 0 W behandelt.</small>
       - type: entities
         title: Geladene Energie
         show_header_toggle: false
@@ -57,3 +95,201 @@ views:
             name: Dieser Monat
           - entity: sensor.ec3_kw_h_geladen_energy_yearly
             name: Dieses Jahr
+          - entity: sensor.auto_ec_3_energie_gesamt_geladen
+            name: Gesamt geladen
+      - type: history-graph
+        title: Ladeleistung · letzte 24 Stunden
+        hours_to_show: 24
+        entities:
+          - entity: sensor.ec_3_leistung
+            name: Ladeleistung
+      - type: markdown
+        title: Ladebilanz · Vergleich
+        content: |
+          {% set geladen = states('sensor.auto_ec_3_energie_gesamt_geladen') | float(0) %}
+          {% set verbrauch = states('input_number.ec3_langzeit_fahrverbrauch') | float(0) %}
+          {% set diff = geladen - verbrauch %}
+          | Kennzahl | Wert |
+          |---|---:|
+          | Gesamt geladen | **{{ geladen | round(2) }} kWh** |
+          | Fahrverbrauch laut SOC | **{{ verbrauch | round(2) }} kWh** |
+          | Differenz | **{{ diff | round(2) }} kWh** |
+          <small>Geladene Energie und geschätzter Fahrverbrauch können wegen Ladeverlusten, SOC-Rundung und Zeitversatz voneinander abweichen.</small>
+
+  - title: PV-Ladung
+    path: pv-ladung
+    icon: mdi:solar-power
+    type: masonry
+    cards:
+      - type: markdown
+        title: PV- und Netzanteil · live
+        content: |
+          {% set wall = [states('sensor.ec3_ladeleistung_gefiltert') | float(0), 0] | max %}
+          {% set pv = [states('sensor.ec3_pv_ladeleistung') | float(0), 0] | max %}
+          {% set grid = [states('sensor.ec3_netz_ladeleistung') | float(0), 0] | max %}
+          {% set pv_pct = pv / wall * 100 if wall > 0 else 0 %}
+          {% set grid_pct = grid / wall * 100 if wall > 0 else 0 %}
+          | Energiequelle | Leistung | Anteil |
+          |---|---:|---:|
+          | ☀️ PV | **{{ pv | round(0) }} W** | {{ pv_pct | round(1) }} % |
+          | ⚡ Netz | **{{ grid | round(0) }} W** | {{ grid_pct | round(1) }} % |
+          | **Gesamt** | **{{ wall | round(0) }} W** | **100 %** |
+          <small>Aufteilung anhand deiner vorhandenen EC3-Leistungssensoren. Bei 0 W Ladeleistung wird kein Anteil ausgewiesen.</small>
+      - type: entities
+        title: Energiezähler PV / Netz
+        show_header_toggle: false
+        entities:
+          - entity: sensor.ec3_pv_ladung_monat
+            name: PV-Ladung Monat
+          - entity: sensor.ec3_netz_ladung_monat
+            name: Netzladung Monat
+          - entity: sensor.ec3_pv_ladung_jahr
+            name: PV-Ladung Jahr
+          - entity: sensor.ec3_netz_ladung_jahr
+            name: Netzladung Jahr
+      - type: markdown
+        title: Ladekosten und PV-Ersparnis
+        content: |
+          {% set pvm = states('sensor.ec3_pv_ladung_monat') | float(0) %}
+          {% set gridm = states('sensor.ec3_netz_ladung_monat') | float(0) %}
+          {% set pvy = states('sensor.ec3_pv_ladung_jahr') | float(0) %}
+          {% set gridy = states('sensor.ec3_netz_ladung_jahr') | float(0) %}
+          {% set pvpreis = 0.1274 %}
+          {% set netzpreis = 0.2824 %}
+          ## Dieser Monat
+          | Position | Wert |
+          |---|---:|
+          | PV-Ladung | {{ pvm | round(2) }} kWh |
+          | Netzladung | {{ gridm | round(2) }} kWh |
+          | Geschätzte Kosten | **{{ (pvm * pvpreis + gridm * netzpreis) | round(2) }} €** |
+          | PV-Ersparnis gegenüber Netz | **{{ (pvm * (netzpreis - pvpreis)) | round(2) }} €** |
+          ## Dieses Jahr
+          | Position | Wert |
+          |---|---:|
+          | PV-Ladung | {{ pvy | round(2) }} kWh |
+          | Netzladung | {{ gridy | round(2) }} kWh |
+          | Geschätzte Kosten | **{{ (pvy * pvpreis + gridy * netzpreis) | round(2) }} €** |
+          | PV-Ersparnis gegenüber Netz | **{{ (pvy * (netzpreis - pvpreis)) | round(2) }} €** |
+          <small>Ansatz: PV 0,1274 €/kWh · Netz 0,2824 €/kWh.</small>
+
+  - title: Fahrtenbuch
+    path: fahrtenbuch
+    icon: mdi:car-clock
+    type: masonry
+    cards:
+      - type: entities
+        title: Aktuelle Fahrt
+        show_header_toggle: false
+        entities:
+          - entity: input_boolean.ec3_fahrt_aktiv
+            name: Fahrt aktiv
+          - entity: input_number.ec3_start_soc
+            name: Start-SOC
+          - entity: input_number.ec3_start_kilometer
+            name: Start-Kilometer
+          - entity: input_number.ec3_letzte_strecke
+            name: Letzte Strecke
+          - entity: input_number.ec3_letzter_verbrauch
+            name: Letzter Verbrauch
+          - entity: input_number.ec3_verbrauch_100km
+            name: Letzter Verbrauch pro 100 km
+      - type: markdown
+        title: Letzte Fahrten · Statistik
+        content: |
+          {% set rows = state_attr('sensor.ec3_fahrtenbuch_csv', 'rows') or [] %}
+          {% set ns = namespace(km=0.0, kwh=0.0) %}
+          {% for f in rows %}
+            {% set ns.km = ns.km + (f['Strecke-km'] | float(0)) %}
+            {% set ns.kwh = ns.kwh + (f['Verbrauch-kWh'] | float(0)) %}
+          {% endfor %}
+          **{{ rows | length }} Fahrten** · **{{ ns.km | round(1) }} km** · **{{ ns.kwh | round(2) }} kWh**
+          {% if ns.km > 0 %}
+          Durchschnitt: **{{ (ns.kwh / ns.km * 100) | round(2) }} kWh/100 km**
+          {% endif %}
+          <small>Verbrauch aus SOC-Differenzen geschätzt; die Prozentauflösung kann besonders bei kurzen Fahrten deutliche Schwankungen verursachen.</small>
+      - type: markdown
+        title: Fahrtenhistorie
+        content: |
+          {% set rows = state_attr('sensor.ec3_fahrtenbuch_csv', 'rows') or [] %}
+          {% if rows | length > 0 %}
+          {% for f in rows | reverse %}
+          **{{ f['Datum'] }}**  
+          {{ f['Strecke-km'] }} km · {{ f['Verbrauch-kWh'] }} kWh · {{ f['Verbrauch-kWh-100km'] }} kWh/100 km  
+          SOC {{ f['Start-SOC'] }} % → {{ f['End-SOC'] }} %
+          ---
+          {% endfor %}
+          {% else %}
+          Noch keine Fahrten im Fahrtenbuch gespeichert.
+          {% endif %}
+
+  - title: Verbrauch
+    path: verbrauch
+    icon: mdi:chart-line
+    type: masonry
+    cards:
+      - type: markdown
+        title: Verbrauchsauswertung
+        content: |
+          {% set rows = state_attr('sensor.ec3_fahrtenbuch_csv', 'rows') or [] %}
+          {% set ns = namespace(km=0.0, kwh=0.0, lastkm=0.0, lastkwh=0.0, n=0) %}
+          {% for f in rows %}
+            {% set ns.km = ns.km + (f['Strecke-km'] | float(0)) %}
+            {% set ns.kwh = ns.kwh + (f['Verbrauch-kWh'] | float(0)) %}
+            {% set ns.n = ns.n + 1 %}
+          {% endfor %}
+          {% for f in rows | reverse %}
+            {% if loop.index <= 10 %}
+              {% set ns.lastkm = ns.lastkm + (f['Strecke-km'] | float(0)) %}
+              {% set ns.lastkwh = ns.lastkwh + (f['Verbrauch-kWh'] | float(0)) %}
+            {% endif %}
+          {% endfor %}
+          | Kennzahl | Wert |
+          |---|---:|
+          | Erfasste Fahrten | {{ ns.n }} |
+          | Gesamtstrecke | {{ ns.km | round(1) }} km |
+          | Gesamtenergie | {{ ns.kwh | round(2) }} kWh |
+          | Durchschnitt gesamt | **{{ (ns.kwh / ns.km * 100) | round(2) if ns.km > 0 else 0 }} kWh/100 km** |
+          | Letzte 10 Fahrten | **{{ (ns.lastkwh / ns.lastkm * 100) | round(2) if ns.lastkm > 0 else 0 }} kWh/100 km** |
+      - type: history-graph
+        title: SOC-Verlauf · 7 Tage
+        hours_to_show: 168
+        entities:
+          - entity: sensor.auto_ec3_batterie
+            name: Akkustand
+      - type: history-graph
+        title: Kilometerstand · 7 Tage
+        hours_to_show: 168
+        entities:
+          - entity: sensor.auto_ec3_kilometer
+            name: Kilometerstand
+
+  - title: Wirtschaftlichkeit
+    path: wirtschaftlichkeit
+    icon: mdi:currency-eur
+    type: masonry
+    cards:
+      - type: markdown
+        title: Energiekosten aus Fahrtenbuch
+        content: |
+          {% set rows = state_attr('sensor.ec3_fahrtenbuch_csv', 'rows') or [] %}
+          {% set ns = namespace(km=0.0, kwh=0.0) %}
+          {% for f in rows %}
+            {% set ns.km = ns.km + (f['Strecke-km'] | float(0)) %}
+            {% set ns.kwh = ns.kwh + (f['Verbrauch-kWh'] | float(0)) %}
+          {% endfor %}
+          {% set kosten = ns.kwh * 0.2824 %}
+          | Kennzahl | Wert |
+          |---|---:|
+          | Gesamtkilometer | {{ ns.km | round(1) }} km |
+          | Fahrenergie (SOC-Schätzung) | {{ ns.kwh | round(2) }} kWh |
+          | Vergleichskosten bei Netzstrom | **{{ kosten | round(2) }} €** |
+          | Kosten je 100 km | **{{ (kosten / ns.km * 100) | round(2) if ns.km > 0 else 0 }} €** |
+          <small>Vergleichsrechnung mit 0,2824 €/kWh. Tatsächlicher PV-/Netzstrommix und Ladeverluste sind hier nicht eingerechnet.</small>
+      - type: markdown
+        title: Annahmen
+        content: |
+          - Akkukapazität: **44 kWh**
+          - PV-Ladestrom: **0,1274 €/kWh**
+          - Netzstrom: **0,2824 €/kWh**
+          - SOC-Verbrauch: **Schätzwert**, keine direkte Energiemessung
+          - Ladeleistung unter 3 W: wird in deinen Berechnungen ausgefiltert
