@@ -48,7 +48,7 @@ class DashboardAnalytics:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self.entry = entry
-        self.entities = {key: entry.options.get(key, entry.data.get(key)) for key in SOURCE_KEYS}
+        options = getattr(entry, "options", {})\n        self.entities = {key: options.get(key, entry.data.get(key)) for key in SOURCE_KEYS}
         self.listeners = []
 
     def number(self, key: str) -> float | None:
