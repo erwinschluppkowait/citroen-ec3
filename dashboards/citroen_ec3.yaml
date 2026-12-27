@@ -1,0 +1,63 @@
+title: Citroën ë-C3
+views:
+  - title: Fahrzeug
+    path: fahrzeug
+    icon: mdi:car-electric
+    cards:
+      - type: picture
+        image: /local/citroen_ec3/citroen-ec3-vehicle.webp
+        tap_action:
+          action: none
+      - type: gauge
+        entity: sensor.auto_ec3_batterie
+        name: Akkuladestand
+        min: 0
+        max: 100
+        needle: true
+        severity:
+          green: 50
+          yellow: 20
+          red: 0
+      - type: entities
+        title: Fahrzeugdaten
+        show_header_toggle: false
+        entities:
+          - entity: sensor.auto_ec3_reichweite
+            name: Reichweite
+          - entity: sensor.auto_ec3_kilometer
+            name: Kilometerstand
+          - entity: binary_sensor.auto_ec3_motor
+            name: Fahrzeugstatus
+          - entity: device_tracker.auto_ec3_fahrzeug
+            name: Fahrzeugposition
+      - type: markdown
+        content: |
+          **Akkukapazität:** 44 kWh
+          
+          Verbrauchswerte auf Basis der gerundeten Stellantis-SOC-Prozente
+          sind Schätzungen und keine geeichte Energiemessung.
+
+  - title: Laden
+    path: laden
+    icon: mdi:ev-station
+    cards:
+      - type: entities
+        title: Aktueller Ladevorgang
+        show_header_toggle: false
+        entities:
+          - entity: sensor.ec_3_leistung
+            name: Ladeleistung
+          - entity: sensor.auto_ec3_batterie
+            name: Akkuladestand
+          - entity: sensor.auto_ec3_reichweite
+            name: Reichweite
+      - type: entities
+        title: Geladene Energie
+        show_header_toggle: false
+        entities:
+          - entity: sensor.ec3_kw_h_geladen_energy_daily
+            name: Heute
+          - entity: sensor.ec3_kw_h_geladen_energy_monthly
+            name: Dieser Monat
+          - entity: sensor.ec3_kw_h_geladen_energy_yearly
+            name: Dieses Jahr
